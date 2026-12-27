@@ -1,7 +1,7 @@
 // Every game: text for its page and its cover art. All of it is original to rompzone.
 export const games = [
   {
-    slug: 'canal-dash', name: 'Canal Dash', kind: 'Runner', players: '1 player',
+    slug: 'canal-dash', name: 'Canal Dash', kind: 'Action', players: '1 player', tags: 'runner endless kayak',
     line: 'Race your kayak down three lanes. Jump, duck and dodge.',
     controls: [['Swipe', 'Change lane, jump or duck'], ['Left and Right', 'Change lane'], ['Up or Space', 'Jump'], ['Down', 'Duck']],
     about: [
@@ -12,7 +12,7 @@ export const games = [
     art: '<path d="M0 0h400v120H0z" fill="#f2a56b"/><circle cx="292" cy="92" r="38" fill="#ffe3b0"/><path d="M0 120h400v180H0z" fill="#3f6b57"/><path d="M172 120h56l190 180H-18z" fill="#27798c"/><path d="m262 212 16-58 36-10 28 68z" fill="#5d6f80"/><rect x="84" y="172" width="86" height="20" rx="10" fill="#8a5434"/><rect x="186" y="192" width="28" height="48" rx="12" fill="#17324d"/><circle cx="200" cy="180" r="14" fill="#f0c29b"/><path d="M185 178a15 15 0 0 1 30 0z" fill="#d94f45"/><path d="m152 238 96-22" stroke="#fff" stroke-width="7" stroke-linecap="round"/><ellipse cx="200" cy="250" rx="31" ry="18" fill="#ffd166"/>', bg: '#f2a56b',
   },
   {
-    slug: 'dune-rider', name: 'Dune Rider', kind: 'Driving', players: '1 player',
+    slug: 'dune-rider', name: 'Dune Rider', kind: 'Driving', players: '1 player', tags: 'car hill racing buggy',
     line: 'Drive the dunes, catch some air and land on your wheels.',
     controls: [['Hold the right side', 'Gas'], ['Hold the left side', 'Brake'], ['Right or Up', 'Gas'], ['Left or Down', 'Brake']],
     about: [
@@ -23,7 +23,7 @@ export const games = [
     art: '<circle cx="312" cy="70" r="40" fill="#ffd9a0"/><path d="M0 210q90-90 190-30t210-50v170H0z" fill="#7d4a72"/><path d="M0 200q70-10 130 30t130 20 140-60v110H0z" fill="#e39a52"/><g transform="translate(180 170) rotate(-16)"><path d="m-62-20 10-32h40l18-28h24l6 30 30 10v20z" fill="#7be0b5"/><circle cx="-18" cy="-70" r="16" fill="#fff"/><circle cx="-38" cy="-12" r="21" fill="#17324d"/><circle cx="42" cy="-12" r="21" fill="#17324d"/><circle cx="-38" cy="-12" r="8" fill="#fff"/><circle cx="42" cy="-12" r="8" fill="#fff"/></g>', bg: '#5a3a6e',
   },
   {
-    slug: 'bumper-buoys', name: 'Bumper Buoys', kind: 'Action', players: '1 or 2 players',
+    slug: 'bumper-buoys', name: 'Bumper Buoys', kind: 'Action', players: '1 or 2 players', tags: 'two player multiplayer',
     line: 'Bump your rival off the raft before you fall in.',
     controls: [['Drag', 'Move, against the computer'], ['WASD', 'Move yellow'], ['Arrow keys', 'Move red with two players'], ['M', 'Change one or two players']],
     about: [
@@ -34,7 +34,7 @@ export const games = [
     art: '<circle cx="200" cy="162" r="118" fill="#a86a3d"/><circle cx="200" cy="150" r="118" fill="#e2b47c"/><circle cx="152" cy="150" r="42" fill="#ffd166"/><circle cx="152" cy="150" r="27" fill="none" stroke="#fff" stroke-width="9"/><circle cx="262" cy="132" r="42" fill="#ff7a6b"/><circle cx="262" cy="132" r="27" fill="none" stroke="#fff" stroke-width="9"/><path d="m204 88 4-28M222 82l16-22M188 88l-10-26" stroke="#17324d" stroke-width="8" stroke-linecap="round"/>', bg: '#1f6f8b',
   },
   {
-    slug: 'kiln-drop', name: 'Kiln Drop', kind: 'Merge', players: '1 player',
+    slug: 'kiln-drop', name: 'Kiln Drop', kind: 'Puzzle', players: '1 player', tags: 'merge numbers',
     line: 'Drop matching pots together and fire a bigger one.',
     controls: [['Tap or click a column', 'Drop the pot'], ['Left and Right', 'Choose a column'], ['Space or Down', 'Drop the pot']],
     about: [
@@ -45,7 +45,40 @@ export const games = [
     art: '<g transform="translate(32 0)"><g fill="#ffd166"><rect x="26" y="196" width="60" height="14" rx="6"/><path d="M14 210h84v44q0 26-26 26H40q-26 0-26-26z"/></g><g fill="#ffd166"><rect x="26" y="56" width="60" height="14" rx="6"/><path d="M14 70h84v44q0 26-26 26H40q-26 0-26-26z"/></g><g fill="#ff7a6b"><rect x="138" y="196" width="60" height="14" rx="6"/><path d="M126 210h84v44q0 26-26 26h-32q-26 0-26-26z"/></g><g fill="#7be0b5"><rect x="250" y="196" width="60" height="14" rx="6"/><path d="M238 210h84v44q0 26-26 26h-32q-26 0-26-26z"/></g><path d="M56 150v30m-14-12 14 14 14-14" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>', bg: '#623c50',
   },
   {
-    slug: 'orbit-hop', name: 'Orbit Hop', kind: 'Arcade', players: '1 player',
+    slug: 'daily-paths', name: 'Daily Paths', kind: 'Puzzle', players: '1 player', tags: 'daily ice fox logic challenge',
+    line: 'Three new ice puzzles every day, the same for everyone.',
+    controls: [['Swipe or drag', 'Slide that way'], ['Arrow keys or WASD', 'Slide that way'], ['Space', 'Start the board over']],
+    about: [
+      'Every day there are three new boards, and everyone in the world gets the same ones. Slide the fox to its den in as few moves as you can. It keeps going until a rock or the edge stops it, just like in Frost Paths.',
+      'Match the best route to earn three stars on a board. One or two extra slides earn two stars, and any finish earns one. That makes nine stars a perfect day. There is no limit on slides or time, and you can play the day again for a better result. New boards arrive at midnight UTC.',
+    ],
+    tips: ['Look before you slide. The count starts with your first move.', 'If you go wrong, start the board over. It sets the count back to zero.', 'Share your stars with a friend. They will have exactly the same boards.'],
+    art: '<rect x="60" y="54" width="280" height="206" rx="22" fill="#e6f5fb"/><path d="M60 76a22 22 0 0 1 22-22h236a22 22 0 0 1 22 22v32H60z" fill="#ff7a6b"/><g fill="#fff"><rect x="118" y="34" width="16" height="42" rx="8"/><rect x="266" y="34" width="16" height="42" rx="8"/></g><path d="m148 128 34 23h36l34-23-6 64-46 46-46-46z" fill="#e5603f"/><g fill="#17324d"><circle cx="180" cy="176" r="7"/><circle cx="220" cy="176" r="7"/><circle cx="200" cy="228" r="9"/></g>', bg: '#2c7f91',
+  },
+  {
+    slug: 'lake-laps', name: 'Lake Laps', kind: 'Driving', players: '1 or 2 players', tags: 'racing boat race two player multiplayer',
+    line: 'Race three laps around the lake, alone or with a friend.',
+    controls: [['Hold left or right side', 'Steer, against the computer'], ['A and D', 'Steer yellow'], ['Left and Right', 'Steer red with two players'], ['M', 'Change one or two players']],
+    about: [
+      'Your boat drives itself. All you do is steer, but the water is slippery and the boat keeps sliding after you turn. Stay off the sand, because it slows you to a crawl.',
+      'Against the computer you race until you lose. Every win brings a lake with a new shape and a faster rival. Gold rings on the water give a short burst of speed. With two players you share a keyboard for a single race of three laps.',
+    ],
+    tips: ['Start turning before the bend. The boat needs a moment to follow.', 'Short taps hold a smoother line than long presses.', 'The inside of the lake is shorter, but the sand there costs more than it saves.'],
+    art: '<ellipse cx="200" cy="154" rx="176" ry="124" fill="#e9d3a0"/><ellipse cx="200" cy="154" rx="166" ry="114" fill="#2f8fa8"/><ellipse cx="200" cy="158" rx="80" ry="44" fill="#e9d3a0"/><ellipse cx="200" cy="158" rx="70" ry="35" fill="#3f7d5c"/><g transform="translate(150 78) rotate(-14)"><path d="m-26-7-44 7 44 7z" fill="#fff" opacity=".6"/><path d="M38 0Q14-24-28-18v36Q14 24 38 0z" fill="#ffd166"/><circle cx="-6" r="9" fill="#17324d"/></g><g transform="translate(268 228) rotate(166)"><path d="m-26-7-44 7 44 7z" fill="#fff" opacity=".6"/><path d="M38 0Q14-24-28-18v36Q14 24 38 0z" fill="#ff7a6b"/><circle cx="-6" r="9" fill="#17324d"/></g><circle cx="322" cy="140" r="19" fill="none" stroke="#ffd166" stroke-width="8"/>', bg: '#3f7d5c',
+  },
+  {
+    slug: 'hoop-harbour', name: 'Hoop Harbour', kind: 'Sports', players: '1 player', tags: 'basketball ball throw',
+    line: 'Pull back, let go and drop the ball through the ring.',
+    controls: [['Drag back, then let go', 'Throw'], ['Arrow keys', 'Aim and set power'], ['Space', 'Throw']],
+    about: [
+      'A ring hangs from a crane at the end of the pier. Pull the ball back like a sling, watch the dots to judge the throw, and let go. The ball has to fall through the ring from above.',
+      'A shot that touches the rim is worth one point. A clean shot is worth two, and each clean shot in a row adds one more, up to five. The ring moves after every basket, and later it swings while you aim. Three misses end the game.',
+    ],
+    tips: ['High throws are easier. The ball drops straight down into the ring.', 'The dots only show the start of the throw, so picture the rest of the curve.', 'You can bounce the ball off the sides when the ring is near a wall.'],
+    art: '<circle cx="82" cy="150" r="44" fill="#ffe3b0"/><path d="M0 190h400v110H0z" fill="#2c7f91"/><path d="M0 258h400v42H0z" fill="#8a5434"/><path d="M270 0v40l-46 66M270 40l46 66" fill="none" stroke="#17324d" stroke-width="7"/><path d="m230 110 14 58m12-58 6 58m22-58-6 58m32-58-14 58" stroke="#fff" stroke-width="5"/><path d="M224 108h92" stroke="#c23b2e" stroke-width="13" stroke-linecap="round"/><path d="M130 196Q170 30 262 58" fill="none" stroke="#17324d" stroke-width="7" stroke-dasharray="1 18" stroke-linecap="round"/><g stroke="#17324d" stroke-width="5"><circle cx="118" cy="226" r="34" fill="#e5603f"/><path d="M84 226h68M118 192v68"/></g>', bg: '#ffb98a',
+  },
+  {
+    slug: 'orbit-hop', name: 'Orbit Hop', kind: 'Action', players: '1 player', tags: 'space arcade one button',
     line: 'Let go at the right moment and swing to the next planet.',
     controls: [['Tap or click', 'Leave the ring'], ['Space', 'Leave the ring']],
     about: [
@@ -56,7 +89,7 @@ export const games = [
     art: '<circle cx="120" cy="205" r="72" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="4"/><circle cx="120" cy="205" r="36" fill="#ffd166"/><circle cx="294" cy="92" r="58" fill="none" stroke="#7be0b5" stroke-width="7"/><circle cx="294" cy="92" r="27" fill="#ff7a6b"/><path d="M130 134 240 112" stroke="#fff" stroke-width="5" stroke-dasharray="3 14" stroke-linecap="round"/><circle cx="238" cy="112" r="12" fill="#fff"/>', bg: '#3b2f73',
   },
   {
-    slug: 'lantern-drift', name: 'Lantern Drift', kind: 'Arcade', players: '1 player',
+    slug: 'lantern-drift', name: 'Lantern Drift', kind: 'Action', players: '1 player', tags: 'flying arcade one button',
     line: 'Keep the flame alive and float past the storm clouds.',
     controls: [['Hold tap or click', 'Rise'], ['Hold Space or Up', 'Rise'], ['Let go', 'Sink']],
     about: [
@@ -67,7 +100,7 @@ export const games = [
     art: '<path d="M0 300V230L90 165l75 60 95-85 140 100v60z" fill="#1d4163"/><circle cx="165" cy="130" r="88" fill="#ffd166" opacity=".3"/><rect x="133" y="82" width="64" height="82" rx="20" fill="#ff7a6b"/><ellipse cx="165" cy="126" rx="13" ry="24" fill="#ffd166"/><g fill="#a9bccd"><circle cx="315" cy="88" r="34"/><circle cx="288" cy="100" r="25"/><circle cx="345" cy="100" r="25"/></g><circle cx="262" cy="205" r="11" fill="#ffd166"/>', bg: '#12304c',
   },
   {
-    slug: 'mirror-beam', name: 'Mirror Beam', kind: 'Puzzle', players: '1 player',
+    slug: 'mirror-beam', name: 'Mirror Beam', kind: 'Puzzle', players: '1 player', tags: 'light logic',
     line: 'Flip the mirrors and steer the light into the gem.',
     controls: [['Tap or click a mirror', 'Flip it'], ['Arrow keys', 'Choose a square'], ['Space or Enter', 'Flip the mirror']],
     about: [
@@ -78,7 +111,7 @@ export const games = [
     art: '<path d="M0 220H130V80H270V190H330" fill="none" stroke="#ffd166" stroke-opacity=".35" stroke-width="24" stroke-linejoin="round"/><path d="M0 220H130V80H270V190H330" fill="none" stroke="#ffd166" stroke-width="8" stroke-linejoin="round"/><g stroke="#fff" stroke-width="11" stroke-linecap="round"><path d="m102 248 56-56M102 108l56-56M242 52l56 56M242 162l56 56"/></g><path d="m348 145 30 45-30 45-30-45z" fill="#e3d6ff"/>', bg: '#205a72',
   },
   {
-    slug: 'frost-paths', name: 'Frost Paths', kind: 'Puzzle', players: '1 player',
+    slug: 'frost-paths', name: 'Frost Paths', kind: 'Puzzle', players: '1 player', tags: 'ice sliding fox logic',
     line: 'Slide the fox across the ice and get it home.',
     controls: [['Swipe or drag', 'Slide that way'], ['Arrow keys or WASD', 'Slide that way']],
     about: [
@@ -89,7 +122,7 @@ export const games = [
     art: '<path d="M0 0h400v300H0z" fill="#cfe8f3"/><path d="M0 0h100v100H0zM200 0h100v100H200zM100 100h100v100H100zM300 100h100v100H300zM0 200h100v100H0zM200 200h100v100H200z" fill="#e6f5fb"/><path d="M175 150H300" stroke="#8fc0d6" stroke-width="10" stroke-dasharray="20 16"/><path d="m68 98 32 21h22l32-21-5 60-38 38-38-38z" fill="#e5603f"/><g fill="#17324d"><circle cx="95" cy="142" r="6"/><circle cx="127" cy="142" r="6"/><circle cx="111" cy="186" r="8"/><path d="M300 200v-40a42 42 0 0 1 84 0v40z"/></g><circle cx="342" cy="170" r="19" fill="#ffd166"/><rect x="212" y="215" width="76" height="70" rx="20" fill="#4a6a85"/>', bg: '#cfe8f3',
   },
   {
-    slug: 'meadow-duel', name: 'Meadow Duel', kind: 'Strategy', players: '1 or 2 players',
+    slug: 'meadow-duel', name: 'Meadow Duel', kind: 'Brain', players: '1 or 2 players', tags: 'strategy board two player multiplayer',
     line: 'Plant seeds and grow the biggest patch in the meadow.',
     controls: [['Tap or click a square', 'Plant a seed'], ['Arrow keys, then Space', 'Choose and plant'], ['M', 'Change one or two players']],
     about: [
@@ -100,7 +133,7 @@ export const games = [
     art: '<g fill="#2d6b58"><rect x="58" y="22" width="68" height="68" rx="13"/><rect x="274" y="22" width="68" height="68" rx="13"/><rect x="58" y="210" width="68" height="68" rx="13"/></g><g fill="#ffd166"><rect x="130" y="22" width="68" height="68" rx="13"/><rect x="130" y="116" width="68" height="68" rx="13"/><rect x="58" y="116" width="68" height="68" rx="13"/></g><g fill="#ff7a6b"><rect x="202" y="116" width="68" height="68" rx="13"/><rect x="274" y="116" width="68" height="68" rx="13"/><rect x="202" y="210" width="68" height="68" rx="13"/></g><rect x="274" y="210" width="68" height="68" rx="13" fill="#6d8791"/><g fill="#17324d"><circle cx="164" cy="56" r="13"/><circle cx="164" cy="150" r="13"/><circle cx="92" cy="150" r="13"/><path d="m236 134 16 16-16 16-16-16zM308 134l16 16-16 16-16-16zM236 228l16 16-16 16-16-16z"/></g>', bg: '#174238',
   },
   {
-    slug: 'comet-keeper', name: 'Comet Keeper', kind: 'Arcade', players: '1 player',
+    slug: 'comet-keeper', name: 'Comet Keeper', kind: 'Action', players: '1 player', tags: 'space arcade shield',
     line: 'Guard your moon from comets, but let the seeds land.',
     controls: [['Move or drag', 'Aim the shield'], ['Left and Right', 'Turn the shield']],
     about: [
@@ -111,7 +144,7 @@ export const games = [
     art: '<circle cx="200" cy="160" r="56" fill="#dfe7ee"/><g fill="#b4c3d0"><circle cx="182" cy="146" r="11"/><circle cx="218" cy="170" r="15"/><circle cx="188" cy="190" r="7"/></g><path d="M212 58a103 103 0 0 1 90 90" fill="none" stroke="#7be0b5" stroke-width="16" stroke-linecap="round"/><path d="m300 60 58-48" stroke="#ff7a6b" stroke-opacity=".55" stroke-width="16" stroke-linecap="round"/><circle cx="298" cy="62" r="19" fill="#ff7a6b"/><path d="m66 218 24 24-24 24-24-24z" fill="#ffd166"/>', bg: '#432a57',
   },
   {
-    slug: 'rule-flip', name: 'Rule Flip', kind: 'Reaction', players: '1 player',
+    slug: 'rule-flip', name: 'Rule Flip', kind: 'Brain', players: '1 player', tags: 'reaction speed cards',
     line: 'Sort the cards fast. The rule will not stay the same.',
     controls: [['Tap the left or right half', 'Sort the card'], ['Left and Right', 'Sort the card']],
     about: [
@@ -122,7 +155,7 @@ export const games = [
     art: '<path d="M0 0h200v300H0z" fill="#b8453a"/><rect x="112" y="52" width="176" height="196" rx="24" fill="#fff"/><circle cx="200" cy="150" r="56" fill="#ffd166" stroke="#17324d" stroke-width="10"/><g fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M76 150H28m20-22-22 22 22 22M324 150h48m-20-22 22 22-22 22"/></g>', bg: '#1f6f63',
   },
   {
-    slug: 'echo-garden', name: 'Echo Garden', kind: 'Memory', players: '1 player',
+    slug: 'echo-garden', name: 'Echo Garden', kind: 'Brain', players: '1 player', tags: 'memory music',
     line: 'Remember the tune of the flowers, forwards and backwards.',
     controls: [['Tap or click a flower', 'Play its note'], ['1, 2, 3, 4', 'Play that flower']],
     about: [
@@ -131,5 +164,49 @@ export const games = [
     ],
     tips: ['Turn the notes into a number, like 3 1 4, and say it quietly.', 'Split long tunes into groups of three or four.', 'Before round 3, 6 or 9, listen for the ending. You will need it first.'],
     art: '<g fill="#ffd166"><circle cx="105" cy="64" r="28"/><circle cx="142" cy="92" r="28"/><circle cx="128" cy="136" r="28"/><circle cx="82" cy="136" r="28"/><circle cx="68" cy="92" r="28"/></g><circle cx="105" cy="104" r="24" fill="#17324d"/><g fill="#b79cff"><circle cx="290" cy="148" r="34"/><circle cx="332" cy="190" r="34"/><circle cx="290" cy="232" r="34"/><circle cx="248" cy="190" r="34"/></g><circle cx="290" cy="190" r="26" fill="#fff"/><path d="M105 172v128M290 268v32" stroke="#7be0b5" stroke-width="10"/><path d="M176 70q26 24 0 52M204 52q44 42 0 88" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>', bg: '#1c5a49',
+  },
+  {
+    slug: 'honey-works', name: 'Honey Works', kind: 'Idle', players: '1 player', tags: 'clicker tycoon incremental bees',
+    line: 'Tap the hive, hire some bees and grow a honey empire.',
+    controls: [['Tap or click the hive', 'Collect honey'], ['Tap or click a row', 'Buy it'], ['Up and Down, then Space', 'Choose and use']],
+    about: [
+      'It starts with one hive and your own two hands. Tap to collect honey, then spend it on worker bees, flower beds and whole orchards that make honey for you. Rows turn white when you can afford them.',
+      'Each thing you buy makes the next one of its kind cost a little more, so the best choice keeps changing. Your farm is saved on this device, and it is waiting when you come back. The bees rest while the game is paused or closed, so there is never a reason to leave it running.',
+    ],
+    tips: ['Buy two or three worker bees before your first better jar.', 'Compare what a row costs with what it makes in a second.', 'The first of a new kind is nearly always worth saving up for.'],
+    art: '<g transform="translate(0 14)"><rect x="112" y="196" width="176" height="52" rx="25" fill="#ffd166"/><rect x="92" y="148" width="216" height="52" rx="25" fill="#ffc247"/><rect x="108" y="100" width="184" height="52" rx="25" fill="#ffd166"/><rect x="140" y="52" width="120" height="52" rx="25" fill="#ffc247"/><path d="M174 248v-20a26 26 0 0 1 52 0v20z" fill="#17324d"/></g><g id="b"><ellipse cx="66" cy="84" rx="12" ry="15" fill="#fff" opacity=".8"/><ellipse cx="66" cy="102" rx="25" ry="16" fill="#ffd166"/><path d="M58 87h7v30h-7zM72 88h7v28h-7z" fill="#17324d"/></g><use href="#b" x="262" y="-34"/><use href="#b" x="284" y="96"/>', bg: '#2d6b58',
+  },
+  {
+    slug: 'spring-goat', name: 'Spring Goat', kind: 'Action', players: '1 player', tags: 'jump platform climb endless',
+    line: 'Bounce up the mountain before the mist gets you.',
+    controls: [['Point or drag', 'Move that way'], ['Left and Right', 'Move']],
+    about: [
+      'This goat never stops bouncing. You move it left and right, and it jumps by itself every time it lands. Climb from ledge to ledge while the mist rises from below.',
+      'Green ledges are solid. Cracked brown ones fall after one bounce, purple ones slide from side to side, and red mushrooms throw you much higher. The mist speeds up over time, so do not wait around for the perfect jump.',
+    ],
+    tips: ['You pass through ledges on the way up and only land on the way down.', 'Aim for the ledge after next. The bounce is higher than it looks.', 'On a cracked ledge, choose your next one before you land.'],
+    art: '<path d="m0 230 130-150 90 90 80-110 100 130v110H0z" fill="#3d83a3"/><g fill="#4d5f52"><rect x="50" y="216" width="130" height="24" rx="10"/><rect x="240" y="136" width="116" height="24" rx="10"/></g><g fill="#a6dc7c"><path d="M56 216h118v9H56zM246 136h104v9H246z"/></g><path d="M268 136a30 30 0 0 1 60 0z" fill="#ff7a6b"/><path d="M160 190q20-70 70-84" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 15" stroke-linecap="round"/><g transform="translate(118 190) scale(1.9)"><path d="M-17-13h5v26h-5zM-8-13h5v26h-5zM4-13h5v26H4zM12-13h5v26h-5z" fill="#17324d"/><rect x="-24" y="-31" width="46" height="27" rx="13" fill="#fff"/><rect x="12" y="-48" width="24" height="20" rx="8" fill="#fff"/><path d="M12-61a11 11 0 0 1 10 16" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="-40" r="2.8" fill="#17324d"/></g><path d="M0 268q50-20 100 0t100 0 100 0 100 0v32H0z" fill="#e8f1f6"/>', bg: '#2f6f8f',
+  },
+  {
+    slug: 'bell-bouncer', name: 'Bell Bouncer', kind: 'Puzzle', players: '1 player', tags: 'aim shoot ricochet trick shot physics',
+    line: 'Bank your shots off the bumpers and ring every bell.',
+    controls: [['Drag to aim, then let go', 'Shoot'], ['Left and Right', 'Aim'], ['Space', 'Shoot']],
+    about: [
+      'You have one small cannon and only a few balls. Balls bounce off the walls and the round green bumpers, and they ring every bell they pass. Ring them all to move on.',
+      'Each bell is worth a point, and every ball you have left at the end of a level is worth two. Levels are made as you play, and the game tests each one first, so there is always a way to clear it with two balls to spare. The game ends when you run out of balls with bells still silent.',
+    ],
+    tips: ['The dots show the first part of the path, often including the first bounce.', 'Go for the hardest bell first, while you still have balls to try again.', 'A slow curve of bounces along a wall can ring three or four bells in one shot.'],
+    art: '<g fill="#7be0b5"><circle cx="106" cy="104" r="42"/><circle cx="302" cy="136" r="34"/></g><g fill="none" stroke="#17324d" stroke-width="7"><circle cx="106" cy="104" r="28"/><circle cx="302" cy="136" r="21"/></g><path d="m196 250 72-88-96-116" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="1 17" stroke-linecap="round"/><g fill="#ffd166"><path d="M170 46a26 26 0 0 1 52 0l8 28h-68z"/><path d="M330 46a22 22 0 0 1 44 0l7 24h-58z"/></g><circle cx="196" cy="82" r="9" fill="#fff"/><circle cx="352" cy="77" r="8" fill="#fff"/><g transform="translate(196 262) rotate(-51)"><rect x="-20" y="-22" width="78" height="44" rx="15" fill="#17324d"/></g><circle cx="196" cy="270" r="34" fill="#ff7a6b"/>', bg: '#73394b',
+  },
+  {
+    slug: 'ribbon-eel', name: 'Ribbon Eel', kind: 'Action', players: '1 player', tags: 'snake fish sea arcade loop',
+    line: 'Swim a loop around the fish and catch them all at once.',
+    controls: [['Point or drag', 'Swim that way'], ['Left and Right', 'Turn']],
+    about: [
+      'The eel leaves a glowing ribbon behind it. Cross your own ribbon to close a loop, and every fish inside is caught. One fish is worth one point, two are worth four, three are worth nine, and so on.',
+      'You are always running out of air, and each fish gives a little back. Jellyfish cost you air if you bump into them, and even more if you catch one in a loop. Then the fish in that loop are lost as well, so check what is inside before you close it.',
+    ],
+    tips: ['One loop around four fish beats four loops around one fish.', 'The ribbon fades from the tail, so very wide loops need a tight finish.', 'When air is low, take any small loop you can get.'],
+    art: '<path d="M0 300q40-90 90 0 50-60 100 0 40-100 100 0 50-50 110 0z" fill="#1a5273"/><path d="M96 226C20 150 110 34 214 54s140 130 60 172-150 0-92-44" fill="none" stroke="#ffd166" stroke-width="19" stroke-linecap="round"/><circle cx="184" cy="180" r="17" fill="#ffd166"/><g fill="#17324d"><circle cx="182" cy="172" r="4"/><circle cx="192" cy="180" r="4"/></g><g fill="#ff9d92"><ellipse cx="164" cy="112" rx="24" ry="14"/><path d="m146 112-20-14v28z"/></g><g fill="#7be0b5"><ellipse cx="246" cy="130" rx="24" ry="14"/><path d="m228 130-20-14v28z"/></g><path d="M334 82a26 26 0 0 1 52 0z" fill="#d9b8ff"/><path d="M343 84v26M355 84v32M367 84v26M378 84v30" stroke="#d9b8ff" stroke-width="5" stroke-linecap="round"/>', bg: '#123f5c',
   },
 ]
