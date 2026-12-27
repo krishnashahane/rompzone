@@ -1,5 +1,17 @@
 # rompzone
 
-The rompzone website, live at https://rompzone.vercel.app.
+Free browser games, live at https://rompzone.vercel.app. Every game, picture and sound is original to this project.
 
-It is a static site with no build step. Open `index.html` in a browser to view it locally.
+The site is static, with no dependencies. You need Node 22 or newer.
+
+- `npm run build` writes the site to `dist/`
+- `npm test` builds it, then checks the puzzles, links and pages
+
+## Adding a game
+
+1. Add `public/play/<slug>.js`. It exports a function that takes the shared tools from `kit.js` and returns `start`, `draw` and, when needed, `update`, `down`, `move`, `up` and `key`.
+2. Add its text and cover art to `src/games.mjs`.
+
+## Adding ads later
+
+There is no ad code yet. Ads need a real AdSense publisher ID, an `ads.txt` file, a wider Content-Security-Policy in `vercel.json`, an updated privacy page and a consent message where the law requires one. Keep ads well away from the game and its buttons, so nobody clicks one by accident.
