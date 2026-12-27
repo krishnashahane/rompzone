@@ -13,7 +13,8 @@ const store = {
 
 let state = 'loading'
 let score = 0
-let best = Number(store.get('best:' + slug)) || 0
+let bestKey = 'best:' + slug
+let best = 0
 let muted = store.get('muted') === '1'
 let audio = null
 let last = 0
@@ -39,11 +40,12 @@ const api = {
     osc.start(now)
     osc.stop(now + length)
   },
+  save(data) { store.set('save:' + slug, JSON.stringify(data)) },
+  load() { try { return JSON.parse(store.get('save:' + slug)) } catch { return null } },
   end(message) {
     if (state !== 'playing') return
     state = 'over'
-    const record = score > best
-    if (record) { best = score; store.set('best:' + slug, best); $('best').textContent = best }
+    const record = keepBest()
     api.beep(150, 0.35, 'triangle')
     show(record ? 'New best: ' + score : 'Score: ' + score, message, 'Play again')
     // A short pause stops a last-moment tap from restarting the game.
@@ -52,12 +54,22 @@ const api = {
   },
 }
 
+function keepBest() {
+  if (score <= best) return false
+  best = score
+  store.set(bestKey, best)
+  $('best').textContent = best
+  return true
+}
+
 function show(title, message, button) {
   $('overlay-title').textContent = title
   $('overlay-text').textContent = message
   $('play').textContent = button
   $('overlay').hidden = false
   $('pause').disabled = state !== 'playing'
+  $('share').hidden = state !== 'over'
+  $('share').textContent = 'Share score'
   stage.classList.remove('is-playing')
   api.say(title + '. ' + message)
 }
@@ -107,7 +119,8 @@ function play() {
 
 function pause() {
   if (state !== 'playing') return
-  game.up?.()
+  game.up?.(true)
+  keepBest()
   state = 'paused'
   show('Paused', 'Your game is waiting for you.', 'Keep playing')
 }
@@ -125,7 +138,8 @@ canvas.addEventListener('pointerdown', (event) => {
   game.down?.(...point(event))
 })
 canvas.addEventListener('pointermove', (event) => { if (state === 'playing' && event.isPrimary) game.move?.(...point(event)) })
-for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, () => { if (state === 'playing') game.up?.() })
+canvas.addEventListener('pointerup', () => { if (state === 'playing') game.up?.() })
+canvas.addEventListener('pointercancel', () => { if (state === 'playing') game.up?.(true) })
 
 const GAME_KEYS = new Set(['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd', ' ', 'enter', '1', '2', '3', '4', 'm'])
 const ALIAS = { w: 'arrowup', a: 'arrowleft', s: 'arrowdown', d: 'arrowright', enter: ' ' }
@@ -144,12 +158,23 @@ addEventListener('keydown', onKey)
 addEventListener('keyup', onKey)
 addEventListener('blur', pause)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
+addEventListener('pagehide', pause)
 addEventListener('resize', resize)
 
 function showSound() { $('sound').textContent = muted ? 'Sound: off' : 'Sound: on' }
 $('sound').addEventListener('click', () => { muted = !muted; store.set('muted', muted ? '1' : '0'); showSound() })
 $('play').addEventListener('click', play)
 $('pause').addEventListener('click', pause)
+$('share').addEventListener('click', async () => {
+  const text = game.shareText?.(score) ?? `I scored ${score} in ${stage.dataset.name} on rompzone. Can you beat it?`
+  const url = location.origin + location.pathname
+  try {
+    if (navigator.share) await navigator.share({ text, url })
+    else { await navigator.clipboard.writeText(text + ' ' + url); $('share').textContent = 'Copied' }
+  } catch (error) {
+    if (error.name !== 'AbortError') $('share').textContent = 'Could not share'
+  }
+})
 if (stage.requestFullscreen) {
   $('full').hidden = false
   $('full').addEventListener('click', () => {
@@ -159,10 +184,12 @@ if (stage.requestFullscreen) {
 }
 
 showSound()
-$('best').textContent = best
 try {
   const module = await import(`./${slug}.js?v=${stage.dataset.version}`)
   game = module.default(api)
+  bestKey = game.bestKey ?? bestKey
+  best = Number(store.get(bestKey)) || 0
+  $('best').textContent = best
   game.start()
   state = 'ready'
   $('play').disabled = false
