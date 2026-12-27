@@ -39,33 +39,35 @@ export function makeLevel(target, random = Math.random) {
   return best
 }
 
-export default function frostPaths({ W, score, end, beep, say }) {
+// With `daily`, play those fixed boards for stars. Otherwise play until the hearts run out.
+export default function frostPaths({ W, score, end, beep, say }, daily = null) {
   const S = 62, OX = 52, OY = 78
-  let level, solved, hearts, moves, at, show, press, pause, won
+  let level, solved, hearts, moves, at, show, press, pause, won, stars
 
-  function reset() { at = level.start; show = [at % N, Math.floor(at / N)]; moves = level.par + 5; pause = 0; won = false }
-  function next() { level = makeLevel(Math.min(9, 2 + Math.floor(solved / 2))); reset(); say(`Path ${solved + 1}. Best route: ${level.par} slides.`) }
+  function reset() { at = level.start; show = [at % N, Math.floor(at / N)]; moves = daily ? 0 : level.par + 5; pause = 0; won = false }
+  function next() { level = daily ? daily[solved] : makeLevel(Math.min(9, 2 + Math.floor(solved / 2))); reset(); say(`Path ${solved + 1}. Best route: ${level.par} slides.`) }
   function go(dir) {
     if (pause > 0) return
     const to = slide(level, at, dir)
     if (to === at) return beep(150, 0.06)
-    at = to; moves--; beep(420, 0.07)
-    if (at === level.goal) { solved++; score(solved); won = true; pause = 0.7; beep(760, 0.3) } else if (moves === 0) { hearts--; pause = 0.7; beep(130, 0.3, 'triangle') }
+    at = to; moves += daily ? 1 : -1; beep(420, 0.07)
+    if (at === level.goal) { solved++; stars += Math.max(1, 3 - Math.ceil((moves - level.par) / 2)); score(daily ? stars : solved); won = true; pause = 0.7; beep(760, 0.3) } else if (!daily && moves === 0) { hearts--; pause = 0.7; beep(130, 0.3, 'triangle') }
   }
 
   return {
-    start() { solved = 0; hearts = 3; press = null; next() },
+    start() { solved = 0; stars = 0; hearts = 3; press = null; next() },
     update(dt) {
       const k = Math.min(1, dt * 16)
       show[0] += (at % N - show[0]) * k
       show[1] += (Math.floor(at / N) - show[1]) * k
-      if (pause > 0) { pause -= dt; if (pause <= 0) { if (won) next(); else if (hearts <= 0) end('The fox ran out of steps.'); else reset() } }
+      if (pause > 0) { pause -= dt; if (pause <= 0) { if (won && daily && solved === daily.length) end(`You got ${stars} of 9 stars. Three new boards arrive at midnight UTC.`); else if (won) next(); else if (hearts <= 0) end('The fox ran out of steps.'); else reset() } }
     },
     draw(g) {
       g.fillStyle = '#fff'; g.font = '600 20px system-ui'
-      g.fillText('Slides left: ' + moves, OX, 48)
+      g.fillText((daily ? 'Slides: ' : 'Slides left: ') + moves, OX, 48)
       g.textAlign = 'center'; g.fillText('Best route: ' + level.par, W / 2, 48)
-      g.textAlign = 'right'; g.fillText('Hearts: ' + hearts, OX + N * S, 48)
+      g.textAlign = 'right'
+      if (daily) { g.beginPath(); g.roundRect(OX + N * S - 122, 20, 122, 44, 12); g.fill(); g.fillStyle = '#17324d'; g.fillText('Start over', OX + N * S - 14, 49) } else g.fillText('Hearts: ' + hearts, OX + N * S, 48)
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { g.fillStyle = (x + y) % 2 ? '#cfe8f3' : '#dff1f8'; g.fillRect(OX + x * S, OY + y * S, S, S) }
       const mid = (x, y) => [OX + (x + 0.5) * S, OY + (y + 0.5) * S]
       for (const r of level.rocks) {
@@ -81,7 +83,7 @@ export default function frostPaths({ W, score, end, beep, say }) {
       g.beginPath(); g.moveTo(x - 23, y - 24); g.lineTo(x - 5, y - 13); g.lineTo(x + 5, y - 13); g.lineTo(x + 23, y - 24); g.lineTo(x + 21, y + 6); g.lineTo(x, y + 25); g.lineTo(x - 21, y + 6); g.fill()
       g.fillStyle = '#17324d'; g.beginPath(); g.arc(x - 9, y - 2, 3.5, 0, 7); g.arc(x + 9, y - 2, 3.5, 0, 7); g.arc(x, y + 20, 4.5, 0, 7); g.fill()
     },
-    down(x, y) { press = [x, y] },
+    down(x, y) { if (daily && y < 70) { if (x > 420 && pause <= 0) reset(); return } press = [x, y] },
     move(x, y) {
       if (!press) return
       const dx = x - press[0], dy = y - press[1]
@@ -90,6 +92,6 @@ export default function frostPaths({ W, score, end, beep, say }) {
       go(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)])
     },
     up() { press = null },
-    key(k, isDown) { if (isDown && DIRS[k]) go(DIRS[k]) },
+    key(k, isDown) { if (isDown && DIRS[k]) go(DIRS[k]); if (daily && isDown && k === ' ' && pause <= 0) reset() },
   }
 }
