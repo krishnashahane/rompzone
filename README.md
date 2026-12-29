@@ -7,13 +7,21 @@ The site is static, with nothing to install. The 3D games use three.js (MIT lice
 - `npm run build` writes the site to `dist/`
 - `npm test` builds it, then checks the puzzles, links and pages
 
+The address used for canonical links, the sitemap and share pictures is `SITE` in `build.mjs`. It is set to `https://rompzone.com`, so that domain must point here before this version goes live.
+
 ## Adding a game
 
 1. Add `public/play/<slug>.js`. It exports a function that takes the shared tools from `kit.js` and returns `start`, `draw` and, when needed, `update`, `down`, `move`, `up` and `key`.
 2. Add its text and medal scores to `src/games.mjs`, and a 520x390 picture of real play as `public/covers/<slug>.webp`.
 
-The tools include `art` (scenery and characters, `art.js`) and `fx` (sparks and shake). Plain shapes are shaded by `lit.js`. The Fredoka font is under the SIL Open Font License, see `public/fonts/OFL.txt`.
-3. Add a 1200 by 630 preview picture as `public/og/<slug>.jpg`. Without one, links show the home page picture.
+The tools include `art` (scenery and characters, `art.js`) and `fx` (sparks and shake). Plain shapes are shaded by `lit.js`. The Fredoka and Figtree fonts are under the SIL Open Font License, see `public/fonts/`.
+3. Optional: `fresh: true` puts it in the New row, `daily: true` in the Daily row, and `levels: true` adds Easy, Normal and Hard, which the game reads as `level` 0, 1 or 2.
+4. Optional: add `public/peek/<slug>.webp`, eight 320 by 240 frames side by side, to show play when a mouse rests on the card.
+5. Add a 1200 by 630 preview picture as `public/og/<slug>.jpg`. Without one, links show the home page picture.
+
+## Saved data and offline play
+
+`me.js` keeps scores, medals, favorites and the daily streak in local storage. Nothing leaves the device. `src/sw.js` is the service worker: it keeps pages and games that were opened, so they work offline.
 
 ## 3D games
 
