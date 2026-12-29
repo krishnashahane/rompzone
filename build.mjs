@@ -10,7 +10,7 @@ const root = new URL('./', import.meta.url)
 
 rmSync(out, { recursive: true, force: true })
 cpSync(new URL('public', root), out, { recursive: true })
-for (const dir of ['games', 'art']) mkdirSync(new URL(dir, out))
+for (const dir of ['games']) mkdirSync(new URL(dir, out))
 
 // One version for all assets, so a new release never mixes with old cached files.
 const hash = createHash('sha256').update(JSON.stringify(games))
@@ -36,13 +36,13 @@ function layout({ title, description, path, body, image = 'home', head = '', scr
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${attr(full)}</title>
 <meta name="description" content="${attr(description)}">
-<meta name="theme-color" content="#17324d">
+<meta name="theme-color" content="#1b2352">
 <meta property="og:title" content="${attr(full)}">
 <meta property="og:description" content="${attr(description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="rompzone">
-<meta property="og:image" content="${SITE}/og/${existsSync(new URL(`public/og/${image}.png`, root)) ? image : 'home'}.png">
+<meta property="og:image" content="${SITE}/og/${existsSync(new URL(`public/og/${image}.jpg`, root)) ? image : 'home'}.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -66,17 +66,15 @@ ${body}
 `
 }
 
-const card = (g) => `<li class="card" data-slug="${g.slug}" data-kind="${g.kind}" data-two="${g.players.includes('2')}" data-find="${attr(`${g.name} ${g.kind} ${g.tags} ${g.line}`.toLowerCase())}"><a href="/games/${g.slug}"><img src="/art/${g.slug}.svg?v=${v}" alt="" width="400" height="300" loading="lazy"><h3>${g.name}</h3></a><p>${g.line}</p><p class="meta">${g.kind}, ${g.players}</p></li>`
+const card = (g) => `<li class="card" data-slug="${g.slug}" data-kind="${g.kind}" data-two="${g.players.includes('2')}" data-medals="${JSON.stringify(g.medals)}" data-find="${attr(`${g.name} ${g.kind} ${g.tags} ${g.line}`.toLowerCase())}"><a href="/games/${g.slug}"><img src="/covers/${g.slug}.webp?v=${v}" alt="" width="400" height="300" loading="lazy"><h3>${g.name}</h3></a><p>${g.line}</p><p class="meta">${g.kind}, ${g.players}</p></li>`
 const chip = (value, label, on = false) => `<button type="button" class="chip" data-filter="${value}" aria-pressed="${on}">${label}</button>`
-
-for (const g of games) write(`art/${g.slug}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><path d="M0 0h400v300H0z" fill="${g.bg}"/>${g.art}</svg>`)
 
 const kinds = [...new Set(games.map((g) => g.kind))]
 const lead = games[0]
 write('index.html', layout({
   title: 'rompzone', path: '/',
   description: 'Free browser games made for rompzone: arcade, puzzle, memory and strategy. No download and no account.',
-  body: `<section class="hero"><div><h1>Got five minutes? Play something.</h1><p>Free games that open right in your browser. No download, no account.</p><p class="actions"><a class="button" href="/games/${lead.slug}">Play ${lead.name}</a><button type="button" class="button quiet" id="surprise" hidden>Surprise me</button></p></div><a class="hero-art" href="/games/${lead.slug}" tabindex="-1" aria-hidden="true"><img src="/art/${lead.slug}.svg?v=${v}" alt="" width="400" height="300"></a></section>
+  body: `<section class="hero"><div><h1>Got five minutes? Play something.</h1><p>Free games that open right in your browser. No download, no account.</p><p class="actions"><a class="button" data-go="${lead.slug}" href="/games/${lead.slug}">Play ${lead.name}</a><button type="button" class="button quiet" id="surprise" hidden>Surprise me</button></p></div><a class="hero-art" data-go="${lead.slug}" href="/games/${lead.slug}" tabindex="-1" aria-hidden="true"><img src="/covers/${lead.slug}.webp?v=${v}" alt="" width="400" height="300" fetchpriority="high"></a></section>
 <section id="recent" hidden><h2>Play again</h2><ul class="grid" id="recent-list"></ul></section>
 <section id="games"><h2>All games</h2>
 <div class="tools" id="tools" hidden><label class="search"><span class="sr">Search games</span><input type="search" id="search" placeholder="Search games" autocomplete="off"></label><div class="chips" role="group" aria-label="Filter games">${chip('all', 'All', true)}${kinds.map((k) => chip(k, k)).join('')}${chip('two', '2 players')}</div></div>
@@ -91,13 +89,13 @@ for (const [i, g] of games.entries()) {
   write(`games/${g.slug}.html`, layout({
     title: `${g.name}, free ${g.kind.toLowerCase()} game`, path: `/games/${g.slug}`, current: g.slug, image: g.slug, description: `${g.line} Play ${g.name} free in your browser.`,
     head: `<script type="application/ld+json">${JSON.stringify(data)}</script>`,
-    script: `<script type="module" src="/play/kit.js?v=${v}"></script>\n${adScripts}`,
+    script: `<link rel="modulepreload" href="/play/lit.js?v=${v}"><link rel="modulepreload" href="/play/art.js?v=${v}"><link rel="modulepreload" href="/play/${g.slug}.js?v=${v}"><link rel="preload" href="/fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>\n<script type="module" src="/play/kit.js?v=${v}"></script>\n${adScripts}`,
     body: `<div class="title"><h1>${g.name}</h1><p>${g.line}</p></div>
-<div class="play${adsOn ? ' with-ad' : ''}"><section class="stage" data-game="${g.slug}" data-version="${v}" data-name="${g.name}" aria-label="${g.name} game">
+<div class="play${adsOn ? ' with-ad' : ''}"><section class="stage" data-game="${g.slug}" data-version="${v}" data-name="${g.name}" data-medals="${JSON.stringify(g.medals)}" aria-label="${g.name} game">
 <div class="hud"><p>Score <b id="score">0</b></p><p>Best <b id="best">0</b></p><div class="hud-buttons"><button type="button" id="pause" disabled>Pause</button><button type="button" id="sound">Sound: on</button><button type="button" id="full" hidden>Full screen</button></div></div>
 <div class="screen"><canvas id="board" width="600" height="600" tabindex="0" role="img" aria-label="${g.name} game board"></canvas>
-<div class="overlay" id="overlay"><h2 id="overlay-title">${g.name}</h2><p id="overlay-text">${g.controls[0][0]}: ${g.controls[0][1].toLowerCase()}.</p><button type="button" class="button" id="play" disabled>Play</button><button type="button" class="button quiet" id="share" hidden>Share score</button><noscript><p>Turn on JavaScript to play.</p></noscript></div></div>
-<p class="sr" id="status" role="status"></p></section>${ad('side')}</div>
+<div class="overlay" id="overlay"><span class="medal" id="medal" hidden></span><h2 id="overlay-title">${g.name}</h2><p id="overlay-text">${g.controls[0][0]}: ${g.controls[0][1].toLowerCase()}.</p><button type="button" class="button" id="play" disabled>Play</button><button type="button" class="button quiet" id="share" hidden>Share score</button><noscript><p>Turn on JavaScript to play.</p></noscript></div></div>
+<p class="hint" id="hint" hidden></p><p class="sr" id="status" role="status"></p></section>${ad('side')}</div>
 <div class="guide"><section><h2>How to play</h2>${g.about.map((p) => `<p>${p}</p>`).join('')}</section>
 <section><h2>Controls</h2><dl>${g.controls.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}<div><dt>P</dt><dd>Pause or keep playing</dd></div></dl></section>
 <section><h2>Tips</h2><ul>${g.tips.map((t) => `<li>${t}</li>`).join('')}</ul></section></div>${ad('below')}
