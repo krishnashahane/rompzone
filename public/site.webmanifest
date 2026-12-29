@@ -1,13 +1,21 @@
 {
+  "id": "/",
   "name": "rompzone",
   "short_name": "rompzone",
   "description": "Free browser games, made here.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#1b2352",
-  "theme_color": "#1b2352",
+  "background_color": "#10163a",
+  "theme_color": "#10163a",
+  "categories": ["games", "entertainment"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Daily Paths", "url": "/games/daily-paths" },
+    { "name": "My games", "url": "/me" }
   ]
 }
