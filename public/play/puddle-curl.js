@@ -10,17 +10,26 @@ export function count(stones) {
 }
 
 export default function puddleCurl({ art, fx, W, H, rnd, score, end, beep, say }) {
-  let stones, turn, thrown, totals, round, pull, from, live, wait, held, fresh, note
+  let stones, turn, thrown, totals, round, pull, from, live, wait, held, fresh, note, sweep, breath
   let friend = false
 
   function sheet() { stones = []; thrown = 0; turn = round % 2; live = false; wait = 0.8; pull = { x: 0, y: 115 }; from = null }
   function toggle() { if (fresh) { friend = !friend; say(friend ? 'Two players' : 'Against the computer') } }
-  function toss(vx, vy) { stones.push({ x: 300, y: 540, vx, vy, side: turn }); thrown++; live = true; fresh = false; beep(260, 0.12) }
+  function toss(vx, vy) { breath = 1.6; sweep = false; stones.push({ x: 300, y: 540, vx, vy, side: turn }); thrown++; live = true; fresh = false; beep(260, 0.12) }
   function mine() { return friend || turn === 0 }
   function launch() { if (!live && wait <= 0 && mine() && thrown < 6 && pull.y > 12) toss(-pull.x * 2.3, -pull.y * 2.3) }
   function limit() { const l = Math.hypot(pull.x, pull.y); if (l > 150) { pull.x *= 150 / l; pull.y *= 150 / l } }
 
+  function hud(g) {
+    art.text(g, totals[0], 43, 100, 42, 'center', '#ffd84a'); art.text(g, 'Yellow', 43, 58, 19, 'center', '#ffd84a'); art.text(g, totals[1], 557, 100, 42, 'center', '#ffa49a'); art.text(g, 'Red', 557, 58, 19, 'center', '#ffa49a'); art.text(g, `${Math.min(3, round + 1)}/3`, 43, 140, 20)
+    if (fresh) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(158, 6, 284, 42, 21); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 17px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', 300, 33); art.text(g, 'Pull back, then let go', 300, 440, 24) }
+    if (live && mine()) { art.text(g, sweep && breath > 0 ? 'Sweeping!' : 'Hold to sweep: it slides further', 300, 560, 22, 'center', sweep ? '#ffe27a' : '#ffffff'); art.bar(g, 200, 572, 200, 18, breath / 1.6, '#3fd8ff') }
+    if (note && thrown === 6) art.text(g, note, 300, 370, 40, 'center', '#ffe27a')
+  }
+
   return {
+    state: () => ({ stones, turn, thrown, pull, live, mine: mine(), sweep: sweep && breath > 0 && live, fresh }),
+    hud,
     at: () => HOUSE,
     start() { totals = [0, 0]; round = 0; held = new Set(); fresh = true; note = ''; sheet() },
     update(dt) {
@@ -47,9 +56,11 @@ export default function puddleCurl({ art, fx, W, H, rnd, score, end, beep, say }
         }
         return
       }
+      const swept = sweep && breath > 0 && mine() ? stones.at(-1) : null
+      if (swept) { breath -= dt; if (Math.random() < 0.4) fx.puff(swept.x + rnd(-14, 14), swept.y - 24, '#ffffff', 1) }
       for (const s of stones) {
         const v = Math.hypot(s.vx, s.vy)
-        const k = v ? Math.max(0, v - ICE * dt) / v : 0
+        const k = v ? Math.max(0, v - ICE * (s === swept ? 0.55 : 1) * dt) / v : 0
         s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= k; s.vy *= k
       }
       for (let i = 0; i < stones.length; i++) for (let j = i + 1; j < stones.length; j++) {
@@ -67,7 +78,10 @@ export default function puddleCurl({ art, fx, W, H, rnd, score, end, beep, say }
         const c = count(stones)
         if (c.points) totals[c.side] += c.points
         score(totals[0])
-        note = c.points ? `${c.side ? 'Red' : 'Yellow'} takes ${c.points}` : 'No points'
+        const centre = stones.find((s) => Math.hypot(s.x - HOUSE[0], s.y - HOUSE[1]) < 13)
+        if (centre) totals[centre.side]++
+        score(totals[0])
+        note = c.points ? `${c.side ? 'Red' : 'Yellow'} takes ${c.points}${centre ? ', bullseye +1' : ''}` : 'No points'
         say(note); beep(700, 0.3); wait = 2
       }
     },
@@ -87,13 +101,11 @@ export default function puddleCurl({ art, fx, W, H, rnd, score, end, beep, say }
         stone(300, 540, turn)
         if (mine()) { const l = Math.hypot(pull.x, pull.y) / 150; for (let i = 1; i < 9; i++) { c.fillStyle = art.mix('#2fc070', '#ff4f5e', l); c.globalAlpha = 1 - i * 0.09; c.beginPath(); c.arc(300 - pull.x * 0.22 * i, 540 - pull.y * 0.22 * i, 6, 0, 7); c.fill() } c.globalAlpha = 1 }
       }
-      art.text(g, totals[0], 43, 100, 42, 'center', '#ffd84a'); art.text(g, 'Yellow', 43, 58, 19, 'center', '#ffd84a'); art.text(g, totals[1], 557, 100, 42, 'center', '#ffa49a'); art.text(g, 'Red', 557, 58, 19, 'center', '#ffa49a'); art.text(g, `${Math.min(3, round + 1)}/3`, 43, 140, 20)
-      if (fresh) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(158, 6, 284, 42, 21); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 17px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', 300, 33); art.text(g, 'Pull back, then let go', 300, 480, 24) }
-      if (note && thrown === 6) art.text(g, note, 300, 370, 40, 'center', '#ffe27a')
+      hud(g)
     },
-    down(x, y) { if (fresh && y < 54) return toggle(); if (!live && mine()) from = [x, y] },
+    down(x, y) { if (fresh && y < 54) return toggle(); if (live) sweep = true; else if (mine()) from = [x, y] },
     move(x, y) { if (from) { pull = { x: x - from[0], y: Math.max(0, y - from[1]) }; limit() } },
-    up(cancelled) { held.clear(); if (from && !cancelled) launch(); from = null },
-    key(k, isDown) { if (k === 'm') { if (isDown) toggle() } else if (k === ' ') { if (isDown) launch() } else if (isDown) held.add(k); else held.delete(k) },
+    up(cancelled) { sweep = false; held.clear(); if (from && !cancelled) launch(); from = null },
+    key(k, isDown) { if (k === 'm') { if (isDown) toggle() } else if (k === ' ') { if (live) sweep = isDown; else { sweep = false; if (isDown) launch() } } else if (isDown) held.add(k); else held.delete(k) },
   }
 }
