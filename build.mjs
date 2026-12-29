@@ -26,7 +26,7 @@ const adScripts = adsOn && !preview ? `<script async src="https://pagead2.google
 const attr = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 const write = (path, text) => writeFileSync(new URL(path, out), text)
 
-function layout({ title, description, path, body, image = 'home', head = '', script = '', current = '' }) {
+function layout({ title, description, path, body, image = 'home', head = '', script = '', current = '', warm = false }) {
   const full = path === '/' ? 'rompzone: free browser games, made here' : `${title} | rompzone`
   const url = SITE + path
   return `<!DOCTYPE html>
@@ -53,7 +53,7 @@ ${path === '/404' ? '<meta name="robots" content="noindex">' : `<link rel="canon
 <link rel="stylesheet" href="/style.css?v=${v}">
 <script type="module" src="/app.js?v=${v}"></script>
 ${script}${head}
-</head>
+${warm ? '<link rel="prefetch" href="/play/three.js" as="script" crossorigin>\n' : ''}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><a class="logo" href="/">rompzone</a><nav aria-label="Main"><a href="/#games">Games</a><a href="/games/daily-paths"${current === 'daily-paths' ? ' aria-current="page"' : ''}>Daily</a><a href="/about"${current === 'about' ? ' aria-current="page"' : ''}>About</a></nav></header>
@@ -72,7 +72,7 @@ const chip = (value, label, on = false) => `<button type="button" class="chip" d
 const kinds = [...new Set(games.map((g) => g.kind))]
 const lead = games[0]
 write('index.html', layout({
-  title: 'rompzone', path: '/',
+  title: 'rompzone', path: '/', warm: true,
   description: 'Free browser games made for rompzone: arcade, puzzle, memory and strategy. No download and no account.',
   body: `<section class="hero"><div><h1>Got five minutes? Play something.</h1><p>Free games that open right in your browser. No download, no account.</p><p class="actions"><a class="button" data-go="${lead.slug}" href="/games/${lead.slug}">Play ${lead.name}</a><button type="button" class="button quiet" id="surprise" hidden>Surprise me</button></p></div><a class="hero-art" data-go="${lead.slug}" href="/games/${lead.slug}" tabindex="-1" aria-hidden="true"><img src="/covers/${lead.slug}.webp?v=${v}" alt="" width="400" height="300" fetchpriority="high"></a></section>
 <section id="recent" hidden><h2>Play again</h2><ul class="grid" id="recent-list"></ul></section>
