@@ -30,7 +30,7 @@ export function makeLevel(n, random = Math.random) {
   return level
 }
 
-export default function gardenFlow({ W, score, end, beep, say }) {
+export default function gardenFlow({ art, calm, W, score, end, beep, say }) {
   let level, wet, solved, time, won, cursor, keys, size, ox, oy
 
   function next() { level = makeLevel(Math.min(7, 4 + Math.floor(solved / 2))); wet = flow(level); won = 0; size = 480 / level.n; ox = 60; oy = 84; cursor = [0, 0]; say(`Garden ${solved + 1}`) }
@@ -41,21 +41,30 @@ export default function gardenFlow({ W, score, end, beep, say }) {
   }
 
   return {
+    at: () => [300, 324],
     start() { solved = 0; time = 80; keys = false; next() },
     update(dt) { if (won) { won -= dt; if (won <= 0) next(); return } time -= dt; if (time <= 0) { time = 0; end('The garden dried out. Start from the edges, where pipes have fewer ways to go.') } },
     draw(g) {
-      g.fillStyle = '#5d4632'; g.fillRect(0, 0, W, W)
-      g.fillStyle = '#ffffff33'; g.fillRect(60, 34, 480, 16); g.fillStyle = time > 15 ? '#6fd3e8' : '#ff7a6b'; g.fillRect(60, 34, 480 * time / 120, 16)
-      const n = level.n
-      for (let c = 0; c < n * n; c++) {
-        const x = ox + (c % n) * size, y = oy + Math.floor(c / n) * size, m = size / 2, on = wet.has(c), p = level.pipes[c]
-        g.fillStyle = on ? '#3f8a5f' : '#7a5f45'; g.beginPath(); g.roundRect(x + 2, y + 2, size - 4, size - 4, 9); g.fill()
-        g.save(); g.translate(x + m, y + m)
-        for (const [color, w] of [['#17324d', size * 0.3], [on ? '#6fd3e8' : '#b9a48c', size * 0.17]]) { g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'butt'; g.beginPath(); DIR.forEach(([dx, dy], d) => { if (p & (1 << d)) { g.moveTo(-dx * w / 2, -dy * w / 2); g.lineTo(dx * (m - 2), dy * (m - 2)) } }); g.stroke() }
-        if (c === level.tap) { g.fillStyle = '#ff7a6b'; g.beginPath(); g.arc(0, 0, size * 0.23, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, size * 0.09, 0, 7); g.fill() } else if ([1, 2, 4, 8].includes(p)) { g.fillStyle = on ? '#ffd166' : '#a08a70'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(Math.cos(k * 1.257) * size * 0.14, Math.sin(k * 1.257) * size * 0.14, size * 0.11, 0, 7); g.fill() } g.fillStyle = on ? '#fff' : '#5d4632'; g.beginPath(); g.arc(0, 0, size * 0.09, 0, 7); g.fill() }
-        g.restore()
+      const c = g.raw, n = level.n, B = n * size
+      art.sky(g, '#b8ec62', '#6cc858', '#3aa05c')
+      for (let i = 0; i < 26; i++) art.flower(g, i % 2 ? 14 + art.noise(i) * 22 : 566 + art.noise(i) * 22, 110 + i * 19, 1.1, ['#ff8fc0', '#ffffff', '#ffb03d', '#b89aff'][i % 4])
+      art.frame(g, ox, oy, B, B, '#c47a42', '#7a4a34')
+      art.bar(g, 46, 24, 508, 28, time / 120, time > 15 ? '#2fb8f0' : '#ff5a5a', 'Time')
+      for (let k = 0; k < n * n; k++) {
+        const x = ox + (k % n) * size, y = oy + Math.floor(k / n) * size, m = size / 2, on = wet.has(k), p = level.pipes[k], end = [1, 2, 4, 8].includes(p)
+        c.fillStyle = art.down(c, y, y + size, ...(on ? ['#9be86a', '#4fb858'] : ['#b88058', '#94603f'])); c.beginPath(); c.roundRect(x + 2, y + 2, size - 4, size - 4, 10); c.fill(); c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.stroke()
+        for (let i = 0; i < 4; i++) { c.fillStyle = on ? 'rgba(230,255,150,.5)' : 'rgba(80,40,30,.3)'; c.beginPath(); c.arc(x + 8 + art.noise(k * 4 + i) * (size - 16), y + 8 + art.noise(k * 7 + i) * (size - 16), 2.6, 0, 7); c.fill() }
+        c.save(); c.translate(x + m, y + m); c.lineCap = 'butt'
+        const pipe = (hex, w) => { c.strokeStyle = hex; c.lineWidth = w; c.beginPath(); DIR.forEach(([dx, dy], d) => { if (p & (1 << d)) { c.moveTo(-dx * w / 2, -dy * w / 2); c.lineTo(dx * (m - 1), dy * (m - 1)) } }); c.stroke() }
+        pipe('#4a2a6e', size * 0.34); pipe(on ? '#e8f4ff' : '#d8c8e0', size * 0.27); pipe(on ? '#1f9cf0' : '#8a7a9c', size * 0.17); pipe(on ? '#7fdcff' : '#a698b8', size * 0.07)
+        if (on && !calm) { c.fillStyle = '#ffffff'; DIR.forEach(([dx, dy], d) => { if (p & (1 << d)) { const t = art.mod(art.T() * 0.9 + k * 0.3, 1) * m; c.beginPath(); c.arc(dx * t, dy * t, size * 0.028, 0, 7); c.fill() } }) }
+        if (k === level.tap) { g.fillStyle = '#ff5a5a'; g.beginPath(); g.arc(0, 0, size * 0.27, 0, 7); g.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(0, -size * 0.17); c.bezierCurveTo(size * 0.2, size * 0.05, size * 0.1, size * 0.17, 0, size * 0.17); c.bezierCurveTo(-size * 0.1, size * 0.17, -size * 0.2, size * 0.05, 0, -size * 0.17); c.fill() } else if (end) {
+          const r = on ? 0.17 : 0.1; if (on) { c.rotate(Math.sin(art.T() * 2 + k) * 0.12); art.glow(g, 0, 0, size * 0.55, '#fff0a0', 0.6) }
+          g.fillStyle = on ? ['#ff6fa8', '#ff9a3d', '#b07aff'][k % 3] : '#6fae5a'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(Math.cos(i * 1.047) * size * r * 1.25, Math.sin(i * 1.047) * size * r * 1.25, size * r * 0.85, 0, 7); g.fill() } g.fillStyle = on ? '#ffe04a' : '#4f8a48'; g.beginPath(); g.arc(0, 0, size * (on ? 0.17 : 0.1), 0, 7); g.fill(); if (on) { art.eyes(g, 0, -size * 0.03, size * 0.065, size * 0.042); art.smile(g, 0, size * 0.07, size * 0.08) }
+        }
+        c.restore()
       }
-      if (keys) { g.strokeStyle = '#fff'; g.lineWidth = 5; g.strokeRect(ox + cursor[0] * size + 3, oy + cursor[1] * size + 3, size - 6, size - 6) }
+      if (keys) art.pick(g, ox + cursor[0] * size, oy + cursor[1] * size, size)
     },
     down(px, py) { keys = false; const x = Math.floor((px - ox) / size), y = Math.floor((py - oy) / size); if (x >= 0 && y >= 0 && x < level.n && y < level.n) turn(y * level.n + x) },
     key(k, isDown) {
