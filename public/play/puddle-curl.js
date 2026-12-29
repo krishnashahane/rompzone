@@ -9,7 +9,7 @@ export function count(stones) {
   return { side: near[0].side, points: rival < 0 ? near.length : rival }
 }
 
-export default function puddleCurl({ W, H, rnd, score, end, beep, say }) {
+export default function puddleCurl({ art, fx, W, H, rnd, score, end, beep, say }) {
   let stones, turn, thrown, totals, round, pull, from, live, wait, held, fresh, note
   let friend = false
 
@@ -21,6 +21,7 @@ export default function puddleCurl({ W, H, rnd, score, end, beep, say }) {
   function limit() { const l = Math.hypot(pull.x, pull.y); if (l > 150) { pull.x *= 150 / l; pull.y *= 150 / l } }
 
   return {
+    at: () => HOUSE,
     start() { totals = [0, 0]; round = 0; held = new Set(); fresh = true; note = ''; sheet() },
     update(dt) {
       if (wait > 0) wait -= dt
@@ -56,7 +57,7 @@ export default function puddleCurl({ W, H, rnd, score, end, beep, say }) {
         if (d >= R * 2) continue
         const nx = dx / d, ny = dy / d, p = ((a.vx - b.vx) * nx + (a.vy - b.vy) * ny) * 0.95, fix = (R * 2 - d) / 2
         a.x -= nx * fix; a.y -= ny * fix; b.x += nx * fix; b.y += ny * fix
-        if (p > 0) { a.vx -= p * nx; a.vy -= p * ny; b.vx += p * nx; b.vy += p * ny; beep(180 + Math.min(300, p), 0.08, 'triangle') }
+        if (p > 0) { a.vx -= p * nx; a.vy -= p * ny; b.vx += p * nx; b.vy += p * ny; fx.puff((a.x + b.x) / 2, (a.y + b.y) / 2, '#ffffff', 5); beep(180 + Math.min(300, p), 0.08, 'triangle') }
       }
       stones = stones.filter((s) => s.x > 90 + R && s.x < 510 - R && s.y > 34 + R)
       if (stones.some((s) => Math.hypot(s.vx, s.vy) > 1)) return
@@ -71,21 +72,24 @@ export default function puddleCurl({ W, H, rnd, score, end, beep, say }) {
       }
     },
     draw(g) {
-      g.fillStyle = '#4a6a85'; g.fillRect(0, 0, W, H)
-      g.fillStyle = '#e6f5fb'; g.fillRect(90, 34, 420, H - 34)
-      for (const [r, c] of [[118, '#8ab4d8'], [80, '#ffffff'], [44, '#7be0b5'], [12, '#ffffff']]) { g.fillStyle = c; g.beginPath(); g.arc(...HOUSE, r, 0, 7); g.fill() }
-      g.strokeStyle = '#c23b2e'; g.lineWidth = 3; g.beginPath(); g.moveTo(90, 430); g.lineTo(510, 430); g.stroke()
-      const stone = (x, y, side) => { g.fillStyle = '#5d6f80'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = side ? '#ff7a6b' : '#ffd166'; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); g.fillStyle = '#17324d'; if (side) g.fillRect(x - 5, y - 5, 10, 10); else { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill() } }
-      stones.forEach((s) => stone(s.x, s.y, s.side))
+      const c = g.raw
+      art.sky(g, '#5a7fe8', '#6a5fc8', '#4a3a98')
+      for (const s of [0, 1]) for (let i = 0; i < 6; i++) art.pine(g, s ? 560 + (i % 2) * 24 : 40 - (i % 2) * 24, 190 + i * 78, 1.25, '#3a8fa0', true)
+      art.shadow(g, 300, 330, 226, 330, 0.3); c.fillStyle = art.down(c, 0, 600, '#ffffff', '#d8f2ff', '#a8d8f8'); c.beginPath(); c.roundRect(84, 28, 432, 600, 26); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 8; c.stroke()
+      c.save(); c.beginPath(); c.roundRect(90, 34, 420, 600, 20); c.clip()
+      c.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(90 + i * 130, 34); c.lineTo(130 + i * 130, 34); c.lineTo(-90 + i * 130, 634); c.lineTo(-130 + i * 130, 634); c.fill() }
+      for (const [r, a, b] of [[118, '#3f8ff0', '#2f6fd0'], [80, '#ffffff', '#e8f4ff'], [44, '#ff6a7a', '#e0455f'], [13, '#ffffff', '#ffffff']]) { c.fillStyle = art.down(c, HOUSE[1] - r, HOUSE[1] + r, a, b); c.beginPath(); c.arc(...HOUSE, r, 0, 7); c.fill() }
+      c.strokeStyle = 'rgba(90,140,200,.3)'; c.lineWidth = 2; for (let i = 0; i < 12; i++) { c.beginPath(); c.moveTo(100 + art.noise(i) * 400, 60 + art.noise(i + 5) * 500); c.quadraticCurveTo(140 + art.noise(i) * 380, 90 + art.noise(i + 5) * 500, 120 + art.noise(i + 2) * 380, 130 + art.noise(i + 5) * 480); c.stroke() }
+      c.fillStyle = 'rgba(232,60,90,.85)'; c.fillRect(90, 427, 420, 6); c.restore()
+      const stone = (x, y, side, spin = 0) => { art.shadow(g, x + 3, y + 7, R + 1, R); g.fillStyle = '#7f88b0'; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = side ? '#ff4f5e' : '#ffc23d'; g.beginPath(); g.arc(x, y, 14.5, 0, 7); g.fill(); c.save(); c.translate(x, y); c.rotate(spin); g.fillStyle = side ? '#a81f3f' : '#c9781a'; g.beginPath(); if (side) g.roundRect(-13, -4.5, 26, 9, 4); else g.ellipse(0, 0, 13, 5, 0, 0, 7); g.fill(); c.restore() }
+      stones.forEach((s) => stone(s.x, s.y, s.side, (s.x + s.y) / 60))
       if (!live && thrown < 6) {
         stone(300, 540, turn)
-        if (mine()) { g.fillStyle = '#17324d'; for (let i = 1; i < 8; i++) { g.beginPath(); g.arc(300 - pull.x * 0.2 * i, 540 - pull.y * 0.2 * i, 4, 0, 7); g.fill() } }
+        if (mine()) { const l = Math.hypot(pull.x, pull.y) / 150; for (let i = 1; i < 9; i++) { c.fillStyle = art.mix('#2fc070', '#ff4f5e', l); c.globalAlpha = 1 - i * 0.09; c.beginPath(); c.arc(300 - pull.x * 0.22 * i, 540 - pull.y * 0.22 * i, 6, 0, 7); c.fill() } c.globalAlpha = 1 }
       }
-      g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 30px system-ui'; g.fillText(totals[0], 45, 90); g.fillText(totals[1], 555, 90)
-      g.font = '600 15px system-ui'; g.fillStyle = '#ffd166'; g.fillText('Yellow', 45, 58); g.fillStyle = '#ffd3cd'; g.fillText('Red', 555, 58)
-      g.fillStyle = '#fff'; g.fillText(`Round ${Math.min(3, round + 1)}/3`, 45, 580)
-      if (fresh) { g.beginPath(); g.roundRect(165, 6, 270, 42, 21); g.fill(); g.fillStyle = '#17324d'; g.font = '600 16px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', 300, 33); g.fillText('Pull back, then let go', 300, 480) }
-      if (note && thrown === 6) { g.fillStyle = '#17324d'; g.font = '800 30px system-ui'; g.fillText(note, 300, 370) }
+      art.text(g, totals[0], 43, 100, 42, 'center', '#ffd84a'); art.text(g, 'Yellow', 43, 58, 19, 'center', '#ffd84a'); art.text(g, totals[1], 557, 100, 42, 'center', '#ffa49a'); art.text(g, 'Red', 557, 58, 19, 'center', '#ffa49a'); art.text(g, `${Math.min(3, round + 1)}/3`, 43, 140, 20)
+      if (fresh) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(158, 6, 284, 42, 21); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 17px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', 300, 33); art.text(g, 'Pull back, then let go', 300, 480, 24) }
+      if (note && thrown === 6) art.text(g, note, 300, 370, 40, 'center', '#ffe27a')
     },
     down(x, y) { if (fresh && y < 54) return toggle(); if (!live && mine()) from = [x, y] },
     move(x, y) { if (from) { pull = { x: x - from[0], y: Math.max(0, y - from[1]) }; limit() } },
