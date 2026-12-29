@@ -24,6 +24,14 @@ import { nextGate } from './public/play/snow-courier.js'
 import * as putt from './public/play/pudding-putt.js'
 import { makeMaze } from './public/play/pebble-tilt.js'
 import { sizeOf, STEPS, THINGS } from './public/play/tidy-twister.js'
+import * as trellis from './public/play/word-trellis.js'
+import { WORDS } from './public/play/words.js'
+import * as garden from './public/play/cabbage-watch.js'
+import * as paws from './public/play/past-paws.js'
+import { solve } from './past-paws.solver.mjs'
+import * as drift from './public/play/marmalade-drift.js'
+import * as storm from './public/play/acorn-storm.js'
+import * as drums from './public/play/drumbeetle.js'
 import { games } from './src/games.mjs'
 
 execFileSync('node', ['build.mjs'])
@@ -176,13 +184,90 @@ test('every 3D game has a 3D view and a flat version to fall back on', () => {
   assert.ok(existsSync('dist/play/three-LICENSE.txt'))
 })
 
+test('daily word grids are the same for one date and solvable in the shown swaps for two years', () => {
+  assert.equal(new Set(WORDS).size, WORDS.length)
+  assert.ok(WORDS.length > 600 && WORDS.every((w) => /^[a-z]{5}$/.test(w)))
+  const grids = (d) => JSON.stringify(trellis.dailyGrids(new Date(d)))
+  assert.equal(grids('2027-01-01T00:00:00Z'), grids('2027-01-01T23:59:00Z'))
+  assert.notEqual(grids('2027-01-01'), grids('2027-01-02'))
+  for (let i = 0; i < 730; i++) for (const { words, grid, par } of trellis.dailyGrids(new Date(Date.UTC(2026, 11, 29 + i)))) {
+    assert.ok(!grid.some(trellis.isWord) && words.every((w) => trellis.isWord([...w])) && par >= words.length + 1)
+    grid.forEach((r, y) => assert.equal(r[0], words[y][0]))
+    for (let x = 1; x < 5; x++) assert.deepEqual(grid.map((r) => r[x]).sort(), words.map((w) => w[x]).sort())
+  }
+})
+
+test('every Past Paws room can be finished as planned and never alone', () => {
+  for (const room of paws.ROOMS) {
+    assert.ok(solve(paws, room).ok, room.name)
+    assert.ok(!solve(paws, room, { plan: [['E']] }).ok, room.name + ' alone')
+  }
+})
+
+test('drift tracks never touch themselves and every bend can be driven', () => {
+  const wide = Math.max(...drift.RULES.map((r) => r.half))
+  for (const track of drift.TRACKS) {
+    const line = drift.trace(track.points), n = line.length
+    for (let i = 0; i < n; i++) {
+      const turn = line[(i + 6) % n][2] - line[i][2], bend = 6 * line.long / n / Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)))
+      assert.ok(bend > wide + 20, track.name)
+      for (let j = i + 26; j < Math.min(n, i + n - 26); j++) assert.ok(Math.hypot(line[i][0] - line[j][0], line[i][1] - line[j][1]) > wide * 4, track.name)
+    }
+  }
+})
+
+test('Acorn Storm offers three different unfinished upgrades', () => {
+  for (let i = 0; i < 300; i++) { const list = storm.offer({ rate: 5, hit: 5 }).map((q) => q.id); assert.equal(new Set(list).size, 3); assert.ok(!list.includes('rate') && !list.includes('hit')) }
+  assert.equal(storm.offer(Object.fromEntries(storm.GIFTS.map((q) => [q.id, 5]))).length, 0)
+})
+
+test('garden paths reach the cabbages and drum bars leave time to react', () => {
+  for (const path of garden.PATHS) { assert.ok(garden.squares(path).size >= 15); assert.ok(garden.walk(path, 700)); assert.equal(garden.walk(path, 9999), null) }
+  for (let n = 1; n < 40; n++) assert.ok(garden.makeWave(n).length > 0)
+  for (let bar = 1; bar < 60; bar++) { const e = drums.makeBar(bar); e.slice(1).forEach((q, i) => assert.ok(q.at - e[i].at - e[i].long >= 0.5 - 1e-9)); assert.ok((bar + 1) * 4 - e.at(-1).at - e.at(-1).long >= 0.5 - 1e-9) }
+})
+
+test('saved data keeps its old names, streaks count days, and bad data is ignored', async () => {
+  const data = new Map(); globalThis.localStorage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)), removeItem: (k) => data.delete(k) }
+  const me = await import('./public/me.js'), day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10)
+  data.set('rompzone:best:canal-dash', '160'); data.set('rompzone:best:canal-dash:relaxed', '900'); data.set('rompzone:recent', '["frost-paths"]')
+  assert.equal(me.bestOf('canal-dash'), 160)
+  assert.equal(me.medalsOf('canal-dash', [60, 150, 300]), 2)
+  me.played('quilt-fit'); assert.deepEqual(me.recent(), ['quilt-fit', 'frost-paths'])
+  assert.equal(me.streak().run, 0)
+  assert.equal(me.markDay(), true); assert.equal(me.markDay(), false); assert.equal(me.streak().run, 1)
+  data.set('rompzone:streak', JSON.stringify({ last: day(-1), run: 4, top: 9 }))
+  assert.deepEqual(me.streak(), { run: 4, top: 9, today: false })
+  me.markDay(); assert.deepEqual(me.streak(), { run: 5, top: 9, today: true })
+  data.set('rompzone:streak', JSON.stringify({ last: day(-2), run: 4, top: 4 })); assert.equal(me.streak().run, 0); me.markDay(); assert.equal(me.streak().run, 1)
+  for (const bad of ['', '{}', '[]', 'x', '{"last":"now","run":3}', 'null']) { data.set('rompzone:streak', bad); data.set('rompzone:favorites', bad); assert.equal(me.streak().run, 0); assert.deepEqual(me.favorites(), []) }
+  assert.equal(me.favorite('quilt-fit'), true); assert.deepEqual(me.favorites(), ['quilt-fit']); assert.equal(me.favorite('quilt-fit'), false)
+  delete globalThis.localStorage
+})
+
+test('every page uses one address, and the app files are complete', () => {
+  const map = readFileSync('dist/sitemap.xml', 'utf8')
+  for (const g of games) {
+    const page = readFileSync(`dist/games/${g.slug}.html`, 'utf8')
+    assert.ok(page.includes(`<link rel="canonical" href="https://rompzone.com/games/${g.slug}">`) && map.includes(`<loc>https://rompzone.com/games/${g.slug}</loc>`), g.slug)
+  }
+  assert.ok(!map.includes('/me<') && !map.includes('/offline<'))
+  for (const p of ['me', 'offline', '404']) assert.match(readFileSync(`dist/${p}.html`, 'utf8'), /noindex/)
+  const worker = readFileSync('dist/sw.js', 'utf8')
+  assert.doesNotMatch(worker, /VERSION|FILES/)
+  for (const f of JSON.parse(worker.match(/const BASE = (\[.*\])/)[1])) { const p = f.split('?')[0]; assert.ok(p === '/' || existsSync('dist' + p) || existsSync(`dist${p}.html`), f) }
+  const app = JSON.parse(readFileSync('dist/site.webmanifest', 'utf8'))
+  for (const i of app.icons) assert.ok(existsSync('dist' + i.src), i.src)
+  assert.equal(JSON.parse(readFileSync('dist/games.json', 'utf8')).length, games.length)
+})
+
 test('no ad code is on the site while ads are off', () => {
   for (const g of games) assert.doesNotMatch(readFileSync(`dist/games/${g.slug}.html`, 'utf8'), /adsbygoogle|class="ad /)
 })
 
 test('every internal link and file exists, and no page has inline code', () => {
   const files = [...readdirSync('dist'), ...readdirSync('dist/games').map((f) => 'games/' + f)].filter((f) => f.endsWith('.html'))
-  assert.equal(files.length, games.length + 6)
+  assert.equal(files.length, games.length + 8)
   for (const file of files) {
     const html = readFileSync('dist/' + file, 'utf8')
     for (const [, url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
