@@ -13,22 +13,31 @@ export function lean(cups) {
 }
 
 export default function teacupTower({ art, fx, W, H, score, end, beep, say }) {
-  let cups, points, time, falling, camera, over, note, noteTime
+  let cups, points, time, falling, camera, over, note, noteTime, neatRun, golden
 
   const top = () => 540 - cups.length * TALL
   const hook = () => 300 + Math.sin(time * (1.3 + Math.min(1.5, cups.length * 0.05))) * 190
   function drop() { if (!falling && !over) falling = { x: hook(), y: camera + 90, v: 0 } }
   function cup(g, x, y, i) {
-    g.fillStyle = COLORS[i % 5]
+    g.fillStyle = golden.has(i) ? '#ffc21f' : COLORS[i % 5]
     g.beginPath(); g.moveTo(x - HALF, y); g.lineTo(x + HALF, y); g.quadraticCurveTo(x + HALF - 4, y + 36, x + 22, y + 40); g.lineTo(x - 22, y + 40); g.quadraticCurveTo(x - HALF + 4, y + 36, x - HALF, y); g.fill()
     g.strokeStyle = COLORS[i % 5]; g.lineWidth = 7; g.beginPath(); g.arc(x + HALF + 2, y + 15, 10, -1.4, 1.7); g.stroke()
     g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 34, y + 38, 68, 8, 4); g.fill()
     g.fillStyle = '#ffffff70'; for (const k of [-22, 0, 22]) { g.beginPath(); g.arc(x + k, y + 16, 5, 0, 7); g.fill() }
   }
 
+  function hud(g) {
+    const l = Math.max(-1, Math.min(1, lean(cups)))
+    art.text(g, 'Balance', 178, 592, 19, 'right'); g.raw.fillStyle = 'rgba(58,30,110,.75)'; g.raw.beginPath(); g.raw.roundRect(192, 573, 216, 24, 12); g.raw.fill(); g.raw.fillStyle = 'rgba(110,255,170,.5)'; g.raw.fillRect(270, 578, 60, 14); g.fillStyle = Math.abs(l) > 0.65 ? '#ff4f5e' : '#3fe08a'; g.beginPath(); g.arc(300 + l * 94, 585, 14, 0, 7); g.fill()
+    if (neatRun) art.text(g, neatRun === 2 ? 'One more perfect: golden cup!' : 'Perfect 1 of 3', 300, 40, 22, 'center', '#ffe27a')
+    if (noteTime > 0) art.text(g, note, 300, 210, 42, 'center', '#ffe27a')
+  }
+
   return {
+    state: () => ({ cups, falling, camera, over, golden, hook: hook(), time, tilt: lean(cups) }),
+    hud,
     at: () => [cups.at(-1), 540 - cups.length * TALL - camera],
-    start() { cups = [300]; points = 0; time = 0; falling = null; camera = 0; over = null; note = ''; noteTime = 0 },
+    start() { neatRun = 0; golden = new Set(); cups = [300]; points = 0; time = 0; falling = null; camera = 0; over = null; note = ''; noteTime = 0 },
     update(dt) {
       time += dt; noteTime -= dt
       if (over) { over.t += dt; if (over.t > 0.9) end(over.why); return }
@@ -42,7 +51,10 @@ export default function teacupTower({ art, fx, W, H, score, end, beep, say }) {
       cups.push(neat ? cups.at(-1) : falling.x)
       falling = null
       points += neat ? 2 : 1; score(points)
+      neatRun = neat ? neatRun + 1 : 0
       if (neat) { note = 'Perfect! +2'; noteTime = 0.9; say(note) }
+      // Three perfect drops in a row: a golden cup that straightens the tower.
+      if (neatRun === 3) { neatRun = 0; golden.add(cups.length - 1); points += 5; score(points); cups = cups.map((c) => c + (cups[0] - c) * 0.6); note = 'Golden cup! +5'; noteTime = 1.3; say('Golden cup. The tower is steadier.'); beep(1040, 0.35) }
       fx.puff(cups.at(-1), 540 - (cups.length - 1) * TALL - camera, '#ffffff', 6)
       beep(neat ? 880 : 420, 0.14)
       const l = lean(cups)
@@ -62,9 +74,7 @@ export default function teacupTower({ art, fx, W, H, score, end, beep, say }) {
       if (falling) cup(g, falling.x, falling.y, cups.length)
       c.restore()
       if (!falling && !over) { const x = hook(); c.strokeStyle = '#7a3a7c'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, -10); c.lineTo(x, 66); c.stroke(); g.fillStyle = '#ffc23d'; g.beginPath(); g.roundRect(x - 42, 64, 84, 15, 7); g.fill(); cup(g, x, 90, cups.length); art.eyes(g, x, 107, 11, 7, 0, 1) }
-      const l = Math.max(-1, Math.min(1, lean(cups)))
-      art.text(g, 'Balance', 178, 592, 19, 'right'); c.fillStyle = 'rgba(58,30,110,.75)'; c.beginPath(); c.roundRect(192, 573, 216, 24, 12); c.fill(); c.fillStyle = 'rgba(110,255,170,.5)'; c.fillRect(270, 578, 60, 14); g.fillStyle = Math.abs(l) > 0.65 ? '#ff4f5e' : '#3fe08a'; g.beginPath(); g.arc(300 + l * 94, 585, 14, 0, 7); g.fill()
-      if (noteTime > 0) art.text(g, note, 300, 210, 42, 'center', '#ffe27a')
+      hud(g)
     },
     down: drop,
     key(k, isDown) { if (isDown && (k === ' ' || k === 'arrowdown')) drop() },
