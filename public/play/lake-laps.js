@@ -6,7 +6,7 @@ export function makeTrack(random = Math.random) {
   return (t) => 185 + a * Math.sin(2 * t + p) + b * Math.sin(3 * t + q)
 }
 
-export default function lakeLaps({ W, H, rnd, score, end, beep, say }) {
+export default function lakeLaps({ art, fx, W, H, rnd, score, end, beep, say }) {
   let track, boats, pads, wins, fresh, held, side, time, wait, note
   let friend = false
 
@@ -22,6 +22,7 @@ export default function lakeLaps({ W, H, rnd, score, end, beep, say }) {
   function toggle() { if (fresh && !wins) { friend = !friend; say(friend ? 'Two players' : 'Against the computer') } }
 
   return {
+    at: () => [boats[0].x, boats[0].y],
     rawKeys: true,
     start() { wins = 0; held = new Set(); note = ''; race() },
     update(dt) {
@@ -46,6 +47,7 @@ export default function lakeLaps({ W, H, rnd, score, end, beep, say }) {
         const off = Math.abs(Math.hypot(b.x - CX, b.y - CY) - track(Math.atan2(b.y - CY, b.x - CX))) > HALF
         b.boost = Math.max(0, b.boost - dt)
         if (pads.some((p) => Math.hypot(p.x - b.x, p.y - b.y) < 26) && b.boost < 0.6) { b.boost = 0.9; if (i === 0 || friend) beep(720, 0.15) }
+        if (Math.random() < 0.3) fx.puff(b.x - Math.cos(b.h) * 16, b.y - Math.sin(b.h) * 16, off ? '#e9d3a0' : '#ffffff', 1)
         const speed = off ? 75 : top + (b.boost > 0 ? 95 : 0)
         const grip = 1 - Math.exp(-3.2 * dt)
         b.vx += (Math.cos(b.h) * speed - b.vx) * grip
@@ -62,29 +64,30 @@ export default function lakeLaps({ W, H, rnd, score, end, beep, say }) {
       wins++; score(wins); wait = 1.4; note = 'You win! New lake...'; say('You win. Next race.'); beep(880, 0.4)
     },
     draw(g) {
-      g.fillStyle = '#3f7d5c'; g.fillRect(0, 0, W, H)
-      const line = (off) => { g.beginPath(); for (let i = 0; i <= 120; i++) { const t = i / 120 * Math.PI * 2; const r = track(t) + off; g.lineTo(CX + Math.cos(t) * r, CY + Math.sin(t) * r) } g.closePath() }
-      g.fillStyle = '#e9d3a0'; line(HALF + 9); g.fill()
-      g.fillStyle = '#2f8fa8'; line(HALF); g.fill()
-      g.fillStyle = '#e9d3a0'; line(-HALF); g.fill()
-      g.fillStyle = '#3f7d5c'; line(-HALF - 9); g.fill()
-      g.strokeStyle = '#ffffff40'; g.lineWidth = 3; g.setLineDash([14, 18]); line(0); g.stroke(); g.setLineDash([])
+      const c = g.raw
+      art.sky(g, '#a4e05a', '#5fc255', '#3aa05a')
+      for (let i = 0; i < 40; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,160,.16)' : 'rgba(20,110,70,.12)'; c.beginPath(); c.ellipse(art.noise(i) * 600, art.noise(i + 50) * 600, 30, 13, 0, 0, 7); c.fill() }
+      const line = (off, dy = 0) => { c.beginPath(); for (let i = 0; i <= 120; i++) { const t = i / 120 * Math.PI * 2, r = track(t) + off; c.lineTo(CX + Math.cos(t) * r, CY + Math.sin(t) * r + dy) } c.closePath() }
+      c.fillStyle = '#ffe3a0'; line(HALF + 13); c.fill(); c.fillStyle = '#d9b06a'; line(HALF + 2); c.fill()
+      const deep = c.createRadialGradient(CX, CY, 90, CX, CY, 290); deep.addColorStop(0, '#5fe0e8'); deep.addColorStop(0.5, '#2aa5dc'); deep.addColorStop(1, '#5fe0e8'); c.fillStyle = deep; line(HALF, 3); c.fill()
+      c.save(); line(HALF); c.clip(); for (let i = 0; i < 60; i++) { const a = art.noise(i) * 6.28 + time * 0.05, r = track(a) + (art.noise(i + 9) - 0.5) * 84; c.fillStyle = `rgba(255,255,255,${0.2 + 0.2 * Math.sin(art.T() * 2 + i)})`; c.beginPath(); c.ellipse(CX + Math.cos(a) * r, CY + Math.sin(a) * r, 10, 2, 0, 0, 7); c.fill() } c.restore()
+      c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 4; c.setLineDash([16, 20]); line(0); c.stroke(); c.setLineDash([])
+      c.fillStyle = '#ffe3a0'; line(-HALF); c.fill(); c.fillStyle = art.down(c, 150, 460, '#a4e05a', '#4ab054'); line(-HALF - 13); c.fill()
+      for (let i = 0; i < 26; i++) { const x = art.noise(i + 11) * 590, y = 90 + art.noise(i + 31) * 500, d = Math.hypot(x - CX, y - CY), r = track(Math.atan2(y - CY, x - CX)); if ((d > r + 78 || d < r - 92) && !(fresh && d < 90)) art.pine(g, x, y, 0.62 + art.noise(i) * 0.3, i % 2 ? '#1f8f5c' : '#2fa866') }
       const top = track(-Math.PI / 2)
-      for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#fff' : '#17324d'; g.fillRect(CX + 18 + j * 9, CY - top - HALF + i * HALF / 3, 9, HALF / 3) }
-      for (const p of pads) { g.strokeStyle = '#ffd166'; g.lineWidth = 6; g.beginPath(); g.arc(p.x, p.y, 17, 0, 7); g.stroke() }
+      for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#ffffff' : '#3a2a6e'; c.fillRect(CX + 20 + j * 10, CY - top - HALF + i * HALF * 2 / 9, 10, HALF * 2 / 9) }
+      for (const p of pads) { const k = 1 + Math.sin(art.T() * 6) * 0.1; art.glow(g, p.x, p.y, 46, '#ffe27a', 0.8); g.strokeStyle = '#ffb81f'; g.lineWidth = 8; g.beginPath(); g.arc(p.x, p.y, 18 * k, 0, 7); g.stroke() }
       for (const b of boats) {
-        g.save(); g.translate(b.x, b.y); g.rotate(b.h)
-        g.fillStyle = '#ffffff70'; g.beginPath(); g.moveTo(-12, -7); g.lineTo(b.boost > 0 ? -44 : -28, 0); g.lineTo(-12, 7); g.fill()
-        g.fillStyle = b.color; g.beginPath(); g.moveTo(21, 0); g.quadraticCurveTo(8, -13, -15, -10); g.lineTo(-15, 10); g.quadraticCurveTo(8, 13, 21, 0); g.fill()
-        g.fillStyle = '#17324d'; g.beginPath(); g.arc(-3, 0, 5, 0, 7); g.fill(); g.restore()
+        art.shadow(g, b.x + 3, b.y + 8, 24, 15, 0.24); g.save(); g.translate(b.x, b.y); g.rotate(b.h); g.scale(1.28, 1.28)
+        c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.moveTo(-13, -9); c.lineTo(b.boost > 0 ? -52 : -33, 0); c.lineTo(-13, 9); c.fill(); if (b.boost > 0) art.glow(g, -20, 0, 26, '#ff9a2e', 0.9)
+        g.fillStyle = b.color; g.beginPath(); g.moveTo(24, 0); g.quadraticCurveTo(9, -15, -17, -11); g.lineTo(-17, 11); g.quadraticCurveTo(9, 15, 24, 0); g.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(20, 0); c.lineTo(-15, -3); c.lineTo(-15, 3); c.fill()
+        g.fillStyle = '#6fd8ff'; g.beginPath(); g.ellipse(4, 0, 6, 8, 0, 0, 7); g.fill(); g.fillStyle = '#3a2a6e'; g.beginPath(); g.arc(-5, 0, 6.5, 0, 7); g.fill(); g.restore()
       }
       const lap = (b) => Math.max(1, Math.min(LAPS, Math.floor(b.turned / (Math.PI * 2)) + 1))
-      g.font = '800 20px system-ui'; g.fillStyle = '#ffd166'; g.fillText(`Yellow ${lap(boats[0])}/${LAPS}`, 16, 36)
-      g.textAlign = 'right'; g.fillStyle = '#ffd3cd'; g.fillText(`Red ${lap(boats[1])}/${LAPS}`, W - 16, 36)
-      g.textAlign = 'center'; g.font = '600 17px system-ui'; g.fillStyle = '#fff'
-      if (fresh && !wins) { g.beginPath(); g.roundRect(CX - 140, 8, 280, 44, 22); g.fill(); g.fillStyle = '#17324d'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', CX, 36); g.fillStyle = '#fff' }
-      if (fresh) { g.fillText(friend ? 'Yellow: A and D' : 'Hold left or right', CX, CY - 6); g.fillText(friend ? 'Red: arrow keys' : 'to steer and start', CX, CY + 20) }
-      if (wait > 0) { g.font = '800 22px system-ui'; g.fillText(note, CX, CY + 6) }
+      art.text(g, `Yellow ${lap(boats[0])}/${LAPS}`, 16, 40, 25, 'left', '#ffe04a'); art.text(g, `Red ${lap(boats[1])}/${LAPS}`, W - 16, 40, 25, 'right', '#ffb0a4')
+      if (fresh && !wins) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(CX - 142, 8, 284, 44, 22); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 18px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', CX, 36) }
+      if (fresh) { art.text(g, friend ? 'Yellow: A and D' : 'Hold left or right', CX, CY - 4, 20); art.text(g, friend ? 'Red: arrow keys' : 'to steer and start', CX, CY + 22, 20) }
+      if (wait > 0) art.text(g, note, CX, CY + 8, 28, 'center', '#ffe27a')
     },
     down(x, y) { if (fresh && !wins && y < 58) return toggle(); if (friend || wait > 0) return; fresh = false; side = x < W / 2 ? -1 : 1 },
     move(x) { if (side) side = x < W / 2 ? -1 : 1 },
