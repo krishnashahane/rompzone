@@ -78,7 +78,7 @@ ${script}${head}
 <body${page ? ` class="${page}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar"><a class="logo" href="/">rompzone</a>
-<button type="button" class="find" data-search hidden>${icon('search')}<span>Search games</span><kbd>/</kbd></button>
+<button type="button" class="find" data-search aria-label="Search games" hidden>${icon('search')}<span>Search games</span><kbd>/</kbd></button>
 <nav class="links" aria-label="Main"><a class="wide" href="/games/daily-paths"${current === 'daily-paths' ? ' aria-current="page"' : ''}>Daily</a><a class="pill streak" href="/me"${current === 'me' ? ' aria-current="page"' : ''}>${icon('flame')}<span data-streak>0</span><span class="sr">day streak</span></a><a class="pill" href="/me#favorites" aria-label="Favorites" title="Favorites">${icon('heart')}</a></nav></div>
 ${cats(path === '/')}</header>
 <main id="main">
