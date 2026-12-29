@@ -1,14 +1,54 @@
 // Every game: text for its page and its medal scores. All of it is original to rompzone.
 export const games = [
   {
-    slug: 'canal-dash', name: 'Canal Dash', medals: [60, 150, 300], kind: 'Action', players: '1 player', tags: 'runner endless kayak',
+    slug: 'canal-dash', deep: true, name: 'Canal Dash', medals: [60, 150, 300], kind: 'Action', players: '1 player', tags: 'runner endless kayak',
     line: 'Race your kayak down three lanes. Jump, duck and dodge.',
     controls: [['Swipe', 'Change lane, jump or duck'], ['Left and Right', 'Change lane'], ['Up or Space', 'Jump'], ['Down', 'Duck']],
     about: [
       'The current is fast and it only gets faster. Your kayak runs down a canal with three lanes, and something is in the way almost all the time. Jump over logs, duck under striped barriers and steer around rocks.',
-      'You score for distance, and each golden float adds five points. Floats always sit in a clear lane, so they also show you a safe way through. There is never a wall of three rocks, so every row can be passed.',
+      'You score for distance, and each golden star adds five points or more: long streaks raise it to ten. Later on you can pick up a bubble, which saves you from one crash, and a magnet, which pulls in every star for eight seconds. There is never a wall of three rocks, so every row can be passed.',
     ],
     tips: ['Look at the row after the next one. The nearest row should already be decided.', 'You can duck straight out of a jump to get back down early.', 'The middle lane gives you two ways out. Go back to it when you can.'],
+  },
+  {
+    slug: 'tidy-twister', deep: true, name: 'Tidy Twister', medals: [1000, 3500, 8000], kind: 'Action', players: '1 player', tags: 'tornado wind grow collect town 3d',
+    line: 'Be the wind. Sweep up a whole town and grow.',
+    controls: [['Point or drag', 'Move the twister'], ['Arrow keys', 'Move the twister']],
+    about: [
+      'You are a small and very tidy tornado. Start with flowers and boxes. Every thing you lift makes you grow, and a bigger twister can lift bigger things: chairs, trees, cars, houses and in the end the clock towers.',
+      'You have 75 seconds. Keep lifting without a break to build a chain, which multiplies your points up to five times. Clocks add six seconds, and lightning bolts give you a burst of speed.',
+    ],
+    tips: ['Stay on flowers and boxes until size 2. Bigger things will not move yet.', 'Plan a path with no gaps, because a chain is worth more than one big house.', 'Save a lightning bolt for when you are big.'],
+  },
+  {
+    slug: 'pudding-putt', deep: true, name: 'Pudding Putt', medals: [22, 32, 45], kind: 'Sports', players: '1 player', tags: 'mini golf putt dessert 3d',
+    line: 'Nine holes of mini golf on a dessert table.',
+    controls: [['Drag back, then let go', 'Hit the ball'], ['Arrow keys', 'Aim and set power'], ['Space', 'Hit the ball']],
+    about: [
+      'Play nine holes across a cake. Chocolate walls block the way, cherry bumpers kick the ball, syrup slows it down and blue arrows push it along. Pink wafers slide from side to side, so wait for the gap.',
+      'Fewer strokes score more. A hole in one is worth ten points and par is worth five. After eight strokes you move on. Holes can be flipped left to right, so no two rounds are quite the same.',
+    ],
+    tips: ['The dots show direction and power. Red means full power.', 'A ball that is too fast jumps over the cup.', 'Use the candy cane edges for bank shots.'],
+  },
+  {
+    slug: 'puffin-pucks', deep: true, name: 'Puffin Pucks', medals: [3, 6, 10], kind: 'Sports', players: '1 or 2 players', tags: 'air hockey two player ice 3d',
+    line: 'Fast ice hockey for two puffins and one puck. Sometimes two.',
+    controls: [['Drag', 'Move your puffin'], ['WASD or arrows', 'Move against the computer'], ['Two players', 'WASD against arrows, or one half each on a touch screen'], ['M', 'Change players before the start']],
+    about: [
+      'Slide your puffin into the puck and send it through the far goal. Against the computer, keep scoring until red has scored three times. Red gets quicker with every goal you score. Keep the puck for seven seconds and it goes to the other side.',
+      'Prizes appear on the middle line and go to the puck that hits them. A star adds a second puck. A weight makes the last puffin to touch the puck much bigger for eight seconds. With a friend, the first to five goals wins.',
+    ],
+    tips: ['Move into the puck for a hard shot. Standing still only blocks it.', 'Bounce shots off the side wall are hard to stop.', 'Go back to your goal after every shot.'],
+  },
+  {
+    slug: 'pebble-tilt', deep: true, name: 'Pebble Tilt', medals: [25, 60, 110], kind: 'Puzzle', players: '1 player', tags: 'marble maze tilt labyrinth 3d',
+    line: 'Tilt the board and roll your pebble home.',
+    controls: [['Drag', 'Tilt the board'], ['Arrow keys', 'Tilt the board']],
+    about: [
+      'Tilt the wooden board to roll the pebble through the maze to the green flag. Every maze is new, and they get bigger as you go. Each one you solve is worth ten points and gives you more time.',
+      'Holes only sit in dead ends, so the right path is always safe. Falling in costs four seconds and sends you back to the start. Stars also sit in dead ends. Each is worth three points and three seconds.',
+    ],
+    tips: ['Small tilts are easier to stop than big ones.', 'Let the walls catch the pebble at corners.', 'Look for the flag first, then trace the path back.'],
   },
   {
     slug: 'dune-rider', name: 'Dune Rider', medals: [100, 300, 700], kind: 'Driving', players: '1 player', tags: 'car hill racing buggy',
@@ -21,12 +61,12 @@ export const games = [
     tips: ['Let go of the gas near the top of a hill if you do not want a big jump.', 'Match the buggy to the slope you will land on, not to flat ground.', 'Only try a flip from a tall hill at full speed. Small jumps are too short.'],
   },
   {
-    slug: 'bumper-buoys', name: 'Bumper Buoys', medals: [2, 5, 9], kind: 'Action', players: '1 or 2 players', tags: 'two player multiplayer',
+    slug: 'bumper-buoys', deep: true, name: 'Bumper Buoys', medals: [2, 5, 9], kind: 'Action', players: '1 or 2 players', tags: 'two player multiplayer',
     line: 'Bump your rival off the raft before you fall in.',
     controls: [['Drag', 'Move, against the computer'], ['WASD', 'Move yellow'], ['Arrow keys', 'Move red with two players'], ['M', 'Change one or two players']],
     about: [
       'Two buoys, one round raft and no railings. Build up speed, hit the other buoy and push it into the water. The raft shrinks during each round, so nobody can hide for long.',
-      'Against the computer you play until you have lost three rounds, and it gets stronger each time you win one. With two players you share a keyboard, and the first to win five rounds takes the match. Tap the button above the raft before you move to switch.',
+      'Rounds move between an open raft, one with a post in the middle and one with a spinning bar. Gifts make you heavy, make you fast or freeze your rival. Against the computer you play until you have lost three rounds, and it gets stronger each time you win one. With two players you share a keyboard, and the first to win five rounds takes the match. Tap the button above the raft before you move to switch.',
     ],
     tips: ['Speed matters more than position. A long run-up hits much harder.', 'Stay near the middle and let your rival do the travelling.', 'If someone charges at you near the edge, step aside. They may not be able to stop.'],
   },
@@ -71,31 +111,31 @@ export const games = [
     tips: ['One good pull beats a quick one. You only get one try each pass.', 'The green moves after every pass, so find it before the marker does.', 'Skipping a pass costs nothing. Slipping does.'],
   },
   {
-    slug: 'teacup-tower', name: 'Teacup Tower', medals: [8, 20, 40], kind: 'Action', players: '1 player', tags: 'stack balance tower one button',
+    slug: 'teacup-tower', deep: true, name: 'Teacup Tower', medals: [8, 20, 40], kind: 'Action', players: '1 player', tags: 'stack balance tower one button',
     line: 'Stack the teacups and keep the tower in balance.',
     controls: [['Tap or click', 'Drop the cup'], ['Space', 'Drop the cup']],
     about: [
-      'A cup swings from side to side above the table. Drop it on the pile and the next one appears. A cup that lands dead centre on the one below is a perfect drop and scores two points.',
+      'A cup swings from side to side above the table. Drop it on the pile and the next one appears. A cup that lands dead centre on the one below is a perfect drop and scores two points. Three perfect drops in a row make a golden cup, which adds five points and straightens the tower.',
       'Every cup keeps the spot where it landed, and the whole tower feels the weight. The balance dot shows how close it is to tipping. If you drift to one side, place the next cup a little to the other.',
     ],
     tips: ['Watch the dot, not only the top cup.', 'A deliberate small miss can save a leaning tower.', 'The hook slows down at both ends of its swing, so time your drop from there.'],
   },
   {
-    slug: 'snow-courier', name: 'Snow Courier', medals: [12, 35, 80], kind: 'Driving', players: '1 player', tags: 'sled ski slalom downhill endless',
+    slug: 'snow-courier', deep: true, name: 'Snow Courier', medals: [12, 35, 80], kind: 'Driving', players: '1 player', tags: 'sled ski slalom downhill endless',
     line: 'Steer your sled through the gates and miss the trees.',
     controls: [['Point or drag', 'Steer that way'], ['Left and Right', 'Steer']],
     about: [
-      'The parcels have to get down the mountain today. Your sled runs by itself, and you steer it between pairs of flags. Every gate you pass through is worth a point.',
-      'Miss three gates and the run is over. Hit a tree and it is over at once. The hill gets faster and the gates get narrower, but there is always a clear line from one gate to the next.',
+      'The parcels have to get down the mountain today. Your sled runs by itself, and you steer it between pairs of flags. A gate is worth one point, and up to four when you pass many in a row. Parcels add a point, and blue ramps send you flying over the trees for two more.',
+      'Miss three gates and the run is over. Hit a tree and it is over at once. The hill gets faster and the gates get narrower, but there is always a clear line from one gate to the next. Now and then a heart gives you one miss back.',
     ],
     tips: ['Look one gate ahead, and line up for it before you reach this one.', 'The sled takes a moment to turn, so steer early.', 'When a tree is close, give up the gate. A heart is cheaper than the run.'],
   },
   {
-    slug: 'puddle-curl', name: 'Puddle Curl', medals: [1, 3, 5], kind: 'Sports', players: '1 or 2 players', tags: 'curling ice stones aim two player multiplayer',
+    slug: 'puddle-curl', deep: true, name: 'Puddle Curl', medals: [1, 3, 5], kind: 'Sports', players: '1 or 2 players', tags: 'curling ice stones aim two player multiplayer',
     line: 'Slide your stones to the middle and knock theirs away.',
-    controls: [['Pull back, then let go', 'Slide a stone'], ['Arrow keys', 'Aim and set power'], ['Space', 'Slide the stone'], ['M', 'Change one or two players']],
+    controls: [['Pull back, then let go', 'Slide a stone'], ['Arrow keys', 'Aim and set power'], ['Hold while it slides', 'Sweep the ice, so the stone goes further'], ['Space', 'Slide the stone, then hold to sweep'], ['M', 'Change one or two players']],
     about: [
-      'Yellow and red take turns to slide three stones each across a frozen puddle. When all six have stopped, only the side with the closest stone scores. It gets a point for every stone nearer to the middle than the best rival stone.',
+      'Yellow and red take turns to slide three stones each across a frozen puddle. When all six have stopped, only the side with the closest stone scores. It gets a point for every stone nearer to the middle than the best rival stone, and one more for a bullseye.',
       'Stones bump each other, so the last one can change everything. A match is three rounds. Two players can pass one phone back and forth, or play on one computer. Stones that stop before the red line are taken away.',
     ],
     tips: ['A gentle stone in front can guard a good one behind it.', 'Hit a rival stone straight on and yours will often stay in its place.', 'Going last is an advantage. Save your best aim for it.'],
@@ -161,12 +201,12 @@ export const games = [
     tips: ['Look before you slide. The count starts with your first move.', 'If you go wrong, start the board over. It sets the count back to zero.', 'Share your stars with a friend. They will have exactly the same boards.'],
   },
   {
-    slug: 'lake-laps', name: 'Lake Laps', medals: [1, 3, 5], kind: 'Driving', players: '1 or 2 players', tags: 'racing boat race two player multiplayer',
+    slug: 'lake-laps', deep: true, name: 'Lake Laps', medals: [1, 3, 5], kind: 'Driving', players: '1 or 2 players', tags: 'racing boat race two player multiplayer',
     line: 'Race three laps around the lake, alone or with a friend.',
     controls: [['Hold left or right side', 'Steer, against the computer'], ['A and D', 'Steer yellow'], ['Left and Right', 'Steer red with two players'], ['M', 'Change one or two players']],
     about: [
       'Your boat drives itself. All you do is steer, but the water is slippery and the boat keeps sliding after you turn. Stay off the sand, because it slows you to a crawl.',
-      'Against the computer you race until you lose. Every win brings a lake with a new shape and a faster rival. Gold rings on the water give a short burst of speed. With two players you share a keyboard for a single race of three laps.',
+      'Against the computer you race until you lose. You race against three rivals, and every win brings a lake with a new shape and faster boats. Gold rings give a short burst of speed. Crates hold a longer one, or drop a whirlpool that spins whoever hits it. With two players you share a keyboard for a single race of three laps.',
     ],
     tips: ['Start turning before the bend. The boat needs a moment to follow.', 'Short taps hold a smoother line than long presses.', 'The inside of the lake is shorter, but the sand there costs more than it saves.'],
   },
