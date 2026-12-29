@@ -5,7 +5,7 @@ const RULES = [
 ]
 const coin = () => Math.random() < 0.5
 
-export default function ruleFlip({ W, H, rnd, score, end, beep, say }) {
+export default function ruleFlip({ art, fx, W, H, rnd, score, end, beep, say }) {
   let rule, leftIsYes, until, card, time, limit, lives, points, note
 
   function newRule() {
@@ -23,7 +23,7 @@ export default function ruleFlip({ W, H, rnd, score, end, beep, say }) {
     time = limit
   }
   function miss(why) {
-    lives--
+    lives--; fx.shake(12); fx.burst(300, 350, '#ff7a6b', 10)
     beep(140, 0.25, 'sawtooth')
     if (lives <= 0) end(why)
     else deal()
@@ -33,6 +33,7 @@ export default function ruleFlip({ W, H, rnd, score, end, beep, say }) {
   }
 
   return {
+    at: () => [300, 350],
     start() { rule = null; points = 0; lives = 3; note = 0; newRule(); deal() },
     update(dt) {
       note = Math.max(0, note - dt)
@@ -41,12 +42,13 @@ export default function ruleFlip({ W, H, rnd, score, end, beep, say }) {
       if (time <= 0) miss('Time ran out on that card.')
     },
     draw(g) {
-      g.fillStyle = '#1d4163'; g.fillRect(0, 0, W / 2 - 2, H)
-      g.fillStyle = '#25496b'; g.fillRect(W / 2 + 2, 0, W / 2, H)
+      const c = g.raw
+      art.sky(g, '#ff8a5a', '#e8456a', '#a82f8a'); c.fillStyle = art.down(c, 0, H, '#3fd0d8', '#2f8ae0', '#4a4ac8'); c.fillRect(W / 2, -20, W / 2 + 20, H + 40)
+      c.save(); c.translate(W / 2, 350); c.rotate(art.T() * 0.08); for (let i = 0; i < 18; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.09)' : 'rgba(255,255,255,0)'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 700, i * 0.349, (i + 1) * 0.349); c.fill() } c.restore(); art.glow(g, W / 2, 350, 260, '#fff6c0', 0.5)
       g.textAlign = 'center'; g.fillStyle = '#fff'
-      g.font = '600 20px system-ui'; g.fillText('← Left', W / 4, 95); g.fillText('Right →', W * 0.75, 95)
+      g.font = '600 20px system-ui'; art.text(g, '← Left', W / 4, 96, 23); art.text(g, 'Right →', W * 0.75, 96, 23)
       g.font = '800 38px system-ui'; g.fillStyle = '#ffd166'
-      g.fillText(leftIsYes ? rule.yes : rule.no, W / 4, 140); g.fillText(leftIsYes ? rule.no : rule.yes, W * 0.75, 140)
+      art.text(g, leftIsYes ? rule.yes : rule.no, W / 4, 146, 48, 'center', '#ffe95a'); art.text(g, leftIsYes ? rule.no : rule.yes, W * 0.75, 146, 48, 'center', '#ffe95a')
       const y = 350 - (1 - card.slide) * 60
       g.fillStyle = '#fff'; g.beginPath(); g.roundRect(W / 2 - 115, y - 130, 230, 260, 26); g.fill()
       const r = card.big ? 80 : 36
@@ -57,7 +59,7 @@ export default function ruleFlip({ W, H, rnd, score, end, beep, say }) {
       g.fillStyle = '#ffffff33'; g.fillRect(40, 545, W - 80, 16)
       g.fillStyle = time / limit > 0.3 ? '#7be0b5' : '#ff7a6b'; g.fillRect(40, 545, (W - 80) * Math.max(0, time / limit), 16)
       g.fillStyle = '#fff'; g.font = '600 18px system-ui'
-      g.fillText('Lives: ' + Math.max(0, lives), W / 2, 525)
+      art.hearts(g, lives, W / 2 - 30, 520)
       if (note > 0) { g.fillStyle = '#ff7a6b'; g.beginPath(); g.roundRect(W / 2 - 80, 18, 160, 42, 21); g.fill(); g.fillStyle = '#17324d'; g.font = '800 20px system-ui'; g.fillText('New rule!', W / 2, 46) }
     },
     down(x) { choose(x < W / 2) },
