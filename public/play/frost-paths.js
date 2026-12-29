@@ -40,7 +40,7 @@ export function makeLevel(target, random = Math.random) {
 }
 
 // With `daily`, play those fixed boards for stars. Otherwise play until the hearts run out.
-export default function frostPaths({ W, score, end, beep, say }, daily = null) {
+export default function frostPaths({ art, W, score, end, beep, say }, daily = null) {
   const S = 62, OX = 52, OY = 78
   let level, solved, hearts, moves, at, show, press, pause, won, stars
 
@@ -55,6 +55,7 @@ export default function frostPaths({ W, score, end, beep, say }, daily = null) {
   }
 
   return {
+    at: () => [OX + (at % N + 0.5) * S, OY + (Math.floor(at / N) + 0.5) * S],
     start() { solved = 0; stars = 0; hearts = 3; press = null; next() },
     update(dt) {
       const k = Math.min(1, dt * 16)
@@ -63,25 +64,29 @@ export default function frostPaths({ W, score, end, beep, say }, daily = null) {
       if (pause > 0) { pause -= dt; if (pause <= 0) { if (won && daily && solved === daily.length) end(`You got ${stars} of 9 stars. Three new boards arrive at midnight UTC.`); else if (won) next(); else if (hearts <= 0) end('The fox ran out of steps.'); else reset() } }
     },
     draw(g) {
-      g.fillStyle = '#fff'; g.font = '600 20px system-ui'
-      g.fillText((daily ? 'Slides: ' : 'Slides left: ') + moves, OX, 48)
-      g.textAlign = 'center'; g.fillText('Best route: ' + level.par, W / 2, 48)
-      g.textAlign = 'right'
-      if (daily) { g.beginPath(); g.roundRect(OX + N * S - 122, 20, 122, 44, 12); g.fill(); g.fillStyle = '#17324d'; g.fillText('Start over', OX + N * S - 14, 49) } else g.fillText('Hearts: ' + hearts, OX + N * S, 48)
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { g.fillStyle = (x + y) % 2 ? '#cfe8f3' : '#dff1f8'; g.fillRect(OX + x * S, OY + y * S, S, S) }
+      const c = g.raw, B = N * S
+      art.sky(g, '#1f2a8c', '#4a6fd8', '#a8d8f5')
+      art.stars(g, 0, 40); c.save(); c.globalAlpha = 0.5; for (const [y, hex] of [[40, '#5affc8'], [80, '#b48aff']]) { c.strokeStyle = art.soft(hex, 0.35); c.lineWidth = 34; c.beginPath(); for (let x = -20; x <= 620; x += 20) c.lineTo(x, y + Math.sin(x / 90 + art.T() * 0.5 + y) * 22); c.stroke() } c.restore()
+      for (let i = 0; i < 7; i++) { art.pine(g, 14 + (i % 2) * 10, 170 + i * 75, 1, '#2f8aa0', true); art.pine(g, 588 - (i % 2) * 10, 150 + i * 75, 1, '#2f8aa0', true) }
+      art.frame(g, OX, OY, B, B, '#e4f4ff', '#a8d8f5', 11)
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { c.fillStyle = (x + y) % 2 ? '#b4e2fa' : '#d6f2ff'; c.fillRect(OX + x * S, OY + y * S, S, S) }
+      c.save(); c.beginPath(); c.rect(OX, OY, B, B); c.clip(); c.fillStyle = 'rgba(255,255,255,.26)'; for (const [x, w] of [[60, 60], [150, 24], [380, 90]]) { c.beginPath(); c.moveTo(OX + x + w, OY); c.lineTo(OX + x, OY); c.lineTo(OX + x - 260, OY + B); c.lineTo(OX + x + w - 260, OY + B); c.fill() } c.restore()
       const mid = (x, y) => [OX + (x + 0.5) * S, OY + (y + 0.5) * S]
       for (const r of level.rocks) {
-        const [x, y] = mid(r % N, Math.floor(r / N))
-        g.fillStyle = '#4a6a85'; g.beginPath(); g.roundRect(x - 26, y - 24, 52, 50, 14); g.fill()
-        g.fillStyle = '#ffffffcc'; g.beginPath(); g.roundRect(x - 24, y - 26, 48, 18, 9); g.fill()
+        const [x, y] = mid(r % N, Math.floor(r / N)), n = art.noise(r)
+        art.shadow(g, x + 3, y + 23, 30, 9); g.fillStyle = '#6f86c8'; g.beginPath(); g.moveTo(x - 28, y + 24); g.lineTo(x - 24, y - 6 - n * 8); g.lineTo(x - 8, y - 25); g.lineTo(x + 13, y - 22 - n * 5); g.lineTo(x + 26, y - 2); g.lineTo(x + 28, y + 24); g.closePath(); g.fill()
+        g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(x - 25, y - 3 - n * 8); g.lineTo(x - 8, y - 27); g.lineTo(x + 13, y - 24 - n * 5); g.lineTo(x + 26, y - 1); g.quadraticCurveTo(x + 15, y + 5, x + 9, y - 6); g.quadraticCurveTo(x, y + 6, x - 7, y - 5); g.quadraticCurveTo(x - 16, y + 7, x - 25, y - 3 - n * 8); g.fill()
       }
       const [hx, hy] = mid(level.goal % N, Math.floor(level.goal / N))
-      g.fillStyle = '#17324d'; g.beginPath(); g.arc(hx, hy + 4, 25, Math.PI, 0); g.lineTo(hx + 25, hy + 24); g.lineTo(hx - 25, hy + 24); g.fill()
-      g.fillStyle = '#ffd166'; g.beginPath(); g.arc(hx, hy + 9, 12, 0, 7); g.fill()
+      art.glow(g, hx, hy, 58, '#ffc040', 0.6 + 0.2 * Math.sin(art.T() * 3)); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(hx, hy + 6, 29, Math.PI, 0); g.lineTo(hx + 29, hy + 27); g.lineTo(hx - 29, hy + 27); g.closePath(); g.fill()
+      c.strokeStyle = 'rgba(90,150,220,.5)'; c.lineWidth = 2; for (const r of [20, 29]) { c.beginPath(); c.arc(hx, hy + 6, r, Math.PI, 0); c.stroke() } c.fillStyle = '#ffb52e'; c.beginPath(); c.arc(hx, hy + 13, 14, Math.PI, 0); c.lineTo(hx + 14, hy + 27); c.lineTo(hx - 14, hy + 27); c.fill(); c.fillStyle = '#fff3a8'; c.beginPath(); c.arc(hx, hy + 17, 7, Math.PI, 0); c.lineTo(hx + 7, hy + 27); c.lineTo(hx - 7, hy + 27); c.fill()
       const [x, y] = mid(...show)
-      g.fillStyle = '#e5603f'
-      g.beginPath(); g.moveTo(x - 23, y - 24); g.lineTo(x - 5, y - 13); g.lineTo(x + 5, y - 13); g.lineTo(x + 23, y - 24); g.lineTo(x + 21, y + 6); g.lineTo(x, y + 25); g.lineTo(x - 21, y + 6); g.fill()
-      g.fillStyle = '#17324d'; g.beginPath(); g.arc(x - 9, y - 2, 3.5, 0, 7); g.arc(x + 9, y - 2, 3.5, 0, 7); g.arc(x, y + 20, 4.5, 0, 7); g.fill()
+      art.shadow(g, x, y + 25, 24, 7); c.strokeStyle = '#ff7a2e'; c.lineWidth = 13; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + 14, y + 18); c.quadraticCurveTo(x + 32, y + 16, x + 27 + Math.sin(art.T() * 5) * 3, y - 2); c.stroke(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x + 27 + Math.sin(art.T() * 5) * 3, y - 3, 6, 0, 7); c.fill()
+      for (const s of [-1, 1]) { g.fillStyle = '#ff7a2e'; g.beginPath(); g.moveTo(x + s * 24, y - 6); g.lineTo(x + s * 21, y - 31); g.lineTo(x + s * 4, y - 17); g.closePath(); g.fill(); c.fillStyle = '#5a2a3e'; c.beginPath(); c.moveTo(x + s * 19, y - 14); c.lineTo(x + s * 18, y - 25); c.lineTo(x + s * 10, y - 17); c.fill() }
+      g.fillStyle = '#ff7a2e'; g.beginPath(); g.moveTo(x - 25, y - 6); g.quadraticCurveTo(x - 16, y - 20, x, y - 19); g.quadraticCurveTo(x + 16, y - 20, x + 25, y - 6); g.quadraticCurveTo(x + 18, y + 18, x, y + 24); g.quadraticCurveTo(x - 18, y + 18, x - 25, y - 6); g.fill()
+      c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x - 24, y - 2); c.quadraticCurveTo(x - 6, y + 2, x, y + 10); c.quadraticCurveTo(x + 6, y + 2, x + 24, y - 2); c.quadraticCurveTo(x + 17, y + 18, x, y + 23); c.quadraticCurveTo(x - 17, y + 18, x - 24, y - 2); c.fill(); art.eyes(g, x, y - 3, 10, 6); c.fillStyle = '#231a4d'; c.beginPath(); c.ellipse(x, y + 16, 5, 4, 0, 0, 7); c.fill()
+      art.text(g, (daily ? 'Slides: ' : 'Slides left: ') + moves, OX - 6, 48, 24, 'left', !daily && moves < 2 ? '#ffb0a0' : '#ffffff'); art.text(g, 'Best route: ' + level.par, W / 2, 48, 24, 'center', '#ffe27a')
+      if (daily) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(OX + B - 122, 20, 122, 44, 22); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 20px system-ui'; g.fillText('Start over', OX + B - 61, 49) } else art.hearts(g, hearts, OX + B - 76, 42)
     },
     down(x, y) { if (daily && y < 70) { if (x > 420 && pause <= 0) reset(); return } press = [x, y] },
     move(x, y) {
