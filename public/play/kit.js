@@ -131,7 +131,7 @@ function point(event) {
 }
 
 canvas.addEventListener('pointerdown', (event) => {
-  if (state !== 'playing' || !event.isPrimary || event.button !== 0) return
+  if (state !== 'playing' || !(event.isPrimary || game.multi) || event.button !== 0) return
   event.preventDefault()
   canvas.focus({ preventScroll: true })
   canvas.setPointerCapture(event.pointerId)
@@ -141,7 +141,7 @@ canvas.addEventListener('pointermove', (event) => { if (state === 'playing' && e
 canvas.addEventListener('pointerup', () => { if (state === 'playing') game.up?.() })
 canvas.addEventListener('pointercancel', () => { if (state === 'playing') game.up?.(true) })
 
-const GAME_KEYS = new Set(['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd', ' ', 'enter', '1', '2', '3', '4', 'm'])
+const GAME_KEYS = new Set(['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd', ' ', 'enter', '1', '2', '3', '4', 'm', 'l'])
 const ALIAS = { w: 'arrowup', a: 'arrowleft', s: 'arrowdown', d: 'arrowright', enter: ' ' }
 function onKey(event) {
   if (event.ctrlKey || event.metaKey || event.altKey) return
