@@ -17,6 +17,24 @@ if (stage) {
   })
 }
 
+// Tapping a card counts as the tap to play.
+document.addEventListener('click', (event) => {
+  const card = event.target.closest?.('.card, [data-go]')
+  if (!card || event.ctrlKey || event.metaKey || event.shiftKey || !event.target.closest('a')) return
+  try { sessionStorage.setItem(PREFIX + 'go', card.dataset.slug ?? card.dataset.go) } catch { /* storage is off */ }
+})
+
+for (const card of document.querySelectorAll('.card[data-medals]')) {
+  let best = 0
+  try { best = Number(localStorage.getItem(PREFIX + 'best:' + card.dataset.slug)) || 0 } catch { /* storage is off */ }
+  const won = JSON.parse(card.dataset.medals).filter((m) => best >= m).length
+  if (!won) continue
+  const badge = document.createElement('span')
+  badge.className = 'medal ' + ['bronze', 'silver', 'gold'][won - 1]
+  badge.textContent = ['Bronze', 'Silver', 'Gold'][won - 1]
+  card.querySelector('a').append(badge)
+}
+
 const all = $('all')
 if (all) {
   const cards = [...all.children]
@@ -45,7 +63,7 @@ if (all) {
   $('search').addEventListener('input', apply)
   for (const chip of chips) chip.addEventListener('click', () => choose(chip.dataset.filter))
   $('reset').addEventListener('click', () => { $('search').value = ''; choose('all'); $('search').focus() })
-  $('surprise').addEventListener('click', () => { location.href = cards[Math.floor(Math.random() * cards.length)].querySelector('a').href })
+  $('surprise').addEventListener('click', () => { cards[Math.floor(Math.random() * cards.length)].querySelector('a').click() })
 
   const played = recent().map((slug) => cards.find((c) => c.dataset.slug === slug)).filter(Boolean)
   if (played.length) {
