@@ -1,6 +1,6 @@
 const FLOOR = 520, NET = 392, FR = 44, BR = 25
 
-export default function frogVolley({ W, H, rnd, score, end, beep, say }) {
+export default function frogVolley({ art, fx, W, H, rnd, score, end, beep, say }) {
   let frogs, ball, wins, held, aim, fresh, wait, note, serve, rally, touches, last, slack, slip
   let friend = false
 
@@ -14,6 +14,7 @@ export default function frogVolley({ W, H, rnd, score, end, beep, say }) {
   }
 
   return {
+    at: () => [ball.x, ball.y],
     rawKeys: true,
     start() { wins = [0, 0]; held = new Set(); fresh = true; serve = 0; note = ''; set() },
     update(dt) {
@@ -38,7 +39,7 @@ export default function frogVolley({ W, H, rnd, score, end, beep, say }) {
         }
         f.x += go * speed * dt
         f.x = i ? Math.max(306 + FR, Math.min(W - FR, f.x)) : Math.max(FR, Math.min(294 - FR, f.x))
-        if (jump && f.y >= FLOOR) { f.vy = -620; beep(260, 0.06) }
+        if (jump && f.y >= FLOOR) { f.vy = -620; fx.puff(f.x, FLOOR, '#a6dc7c', 5); beep(260, 0.06) }
         f.vy += 1650 * dt; f.y += f.vy * dt
         if (f.y > FLOOR) { f.y = FLOOR; f.vy = 0 }
       })
@@ -56,7 +57,7 @@ export default function frogVolley({ W, H, rnd, score, end, beep, say }) {
           const out = Math.min(610, Math.max(440, Math.hypot(ball.vx, ball.vy) * 0.8) + (f.vy < 0 ? 70 : 0))
           ball.vx = nx * out + rnd(-12, 12); ball.vy = ny * out
           if (slack > 0) continue
-          slack = 0.15; rally++; beep(460, 0.07)
+          slack = 0.15; rally++; fx.puff(ball.x - nx * BR, ball.y - ny * BR, '#ffffff', 5); beep(460, 0.07)
           touches = last === i ? touches + 1 : 1; last = i
           slip = rnd(-1, 1) * (52 - Math.min(30, wins[0] * 3))
           if (touches > 3) return point(1 - i, 'Four touches! ')
@@ -71,18 +72,29 @@ export default function frogVolley({ W, H, rnd, score, end, beep, say }) {
       }
     },
     draw(g) {
-      g.fillStyle = '#9ad6e8'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; for (const [x, y] of [[110, 150], [420, 115]]) { g.beginPath(); g.ellipse(x, y, 52, 17, 0, 0, 7); g.ellipse(x + 18, y - 12, 27, 17, 0, 0, 7); g.fill() }
-      g.fillStyle = '#4f9a5b'; g.beginPath(); g.ellipse(150, FLOOR + 42, 190, 50, 0, 0, 7); g.ellipse(450, FLOOR + 42, 190, 50, 0, 0, 7); g.fill(); g.fillStyle = '#2c7f91'; g.fillRect(0, FLOOR + 35, W, 60)
-      g.fillStyle = '#8a5434'; g.beginPath(); g.roundRect(294, NET, 12, FLOOR - NET + 20, 6); g.fill(); g.fillStyle = '#d98ab0'; g.beginPath(); g.arc(300, NET, 9, 0, 7); g.fill()
+      const c = g.raw, t = art.T()
+      art.sky(g, '#38a8f0', '#8fdcf5', '#fff0c0')
+      art.sun(g, 500, 110, 32, '#fff0a0'); art.cloud(g, art.mod(100 + t * 7, 760) - 80, 130, 1.1); art.cloud(g, art.mod(420 + t * 5, 760) - 80, 190, 0.75)
+      art.ridge(g, '#6fc0a8', 400, 40, 90, '#a8dca0', 0.4); art.ridge(g, '#4aa86a', 460, 26, 320, '#7fd070')
+      for (let i = 0; i < 7; i++) art.pine(g, 20 + i * 96, 478, 0.9 + art.noise(i) * 0.4, '#38a070')
+      art.water(g, 474, 130, '#2fa0c8')
+      for (let i = 0; i < 12; i++) { const x = i < 6 ? i * 11 : 545 + (i - 6) * 11; c.strokeStyle = '#4a9a4a'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, 600); c.quadraticCurveTo(x, 520, x + Math.sin(t + i) * 6, 440 + (i % 3) * 18); c.stroke(); g.fillStyle = '#9a5a34'; g.beginPath(); g.roundRect(x - 5 + Math.sin(t + i) * 6, 424 + (i % 3) * 18, 11, 30, 5); g.fill() }
+      for (const x of [150, 450]) { art.shadow(g, x, FLOOR + 22, 146, 21, 0.3); g.fillStyle = '#3fb85a'; g.beginPath(); g.ellipse(x, FLOOR + 10, 144, 20, 0, 0, 7); g.fill(); c.strokeStyle = 'rgba(255,255,200,.35)'; c.lineWidth = 3; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(x, FLOOR + 10); c.lineTo(x + k * 58, FLOOR + 10 + (k % 2 ? 15 : -12)); c.stroke() } }
+      g.fillStyle = '#b8743f'; g.beginPath(); g.roundRect(293, NET, 14, 150, 7); g.fill(); g.fillStyle = '#ff7fb8'; g.beginPath(); g.arc(300, NET, 11, 0, 7); g.fill()
       frogs.forEach((f, i) => {
-        g.fillStyle = '#5bb36a'; g.beginPath(); g.arc(f.x, f.y - 14, FR, Math.PI, 0); g.quadraticCurveTo(f.x + FR + 6, f.y + 4, f.x, f.y + 4); g.quadraticCurveTo(f.x - FR - 6, f.y + 4, f.x - FR, f.y - 14); g.fill()
-        g.fillStyle = f.color; g.fillRect(f.x - 38, f.y - 36, 76, 9)
-        for (const s of [-1, 1]) { g.fillStyle = '#5bb36a'; g.beginPath(); g.arc(f.x + s * 19, f.y - 54, 13, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(f.x + s * 19, f.y - 55, 9, 0, 7); g.fill(); g.fillStyle = '#17324d'; const a = Math.atan2(ball.y - f.y + 55, ball.x - f.x); g.beginPath(); g.arc(f.x + s * 19 + Math.cos(a) * 4, f.y - 55 + Math.sin(a) * 4, 4, 0, 7); g.fill() }
-        g.textAlign = 'center'; g.fillStyle = '#17324d'; g.font = '800 18px system-ui'; g.fillText(friend || !i ? i + 1 : 'C', f.x, f.y - 8)
+        const air = f.y < FLOOR, a = Math.atan2(ball.y - f.y + 60, ball.x - f.x), s = i ? -1 : 1, body = i ? '#38b8a0' : '#5cc850'
+        art.shadow(g, f.x, FLOOR + 6, 42 - (FLOOR - f.y) * 0.1, 8)
+        g.save(); g.translate(f.x, f.y); g.scale(air ? 0.95 : 1, air ? 1.07 : 1 + Math.sin(t * 5 + i) * 0.02)
+        for (const k of [-1, 1]) { g.fillStyle = body; g.beginPath(); g.ellipse(k * 33, air ? 8 : -4, 18, air ? 20 : 11, k * 0.4, 0, 7); g.fill() }
+        g.fillStyle = body; g.beginPath(); g.arc(0, -14, FR, Math.PI, 0); g.quadraticCurveTo(FR + 4, 7, 0, 7); g.quadraticCurveTo(-FR - 4, 7, -FR, -14); g.fill()
+        c.fillStyle = 'rgba(255,255,220,.6)'; c.beginPath(); c.ellipse(0, -5, 27, 12, 0, 0, 7); c.fill()
+        g.fillStyle = f.color; g.beginPath(); g.roundRect(-41, -47, 82, 12, 5); g.fill(); g.beginPath(); g.moveTo(-s * 40, -44); g.lineTo(-s * 60, -53 + Math.sin(t * 8) * 4); g.lineTo(-s * 56, -36); g.closePath(); g.fill()
+        for (const k of [-1, 1]) { g.fillStyle = body; g.beginPath(); g.arc(k * 20, -58, 16, 0, 7); g.fill() } art.eyes(g, 0, -59, 20, 11, Math.cos(a), Math.sin(a)); art.smile(g, 0, -20, 26); c.fillStyle = 'rgba(255,120,150,.5)'; for (const k of [-1, 1]) { c.beginPath(); c.ellipse(k * 27, -23, 7, 5, 0, 0, 7); c.fill() }
+        g.restore()
       })
-      g.fillStyle = '#ff9d5c'; g.beginPath(); g.arc(ball.x, ball.y, BR, 0, 7); g.fill(); g.strokeStyle = '#17324d'; g.lineWidth = 3; g.beginPath(); g.arc(ball.x, ball.y, BR, 0, 7); g.moveTo(ball.x, ball.y - BR); g.quadraticCurveTo(ball.x + 14, ball.y, ball.x, ball.y + BR); g.stroke()
-      g.fillStyle = '#17324d'; g.textAlign = 'center'; g.font = '800 34px system-ui'; g.fillText(wins[0], 40, 44); g.fillText(wins[1], W - 40, 44); g.font = '600 17px system-ui'
-      if (fresh) { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(160, 14, 280, 44, 22); g.fill(); g.fillStyle = '#17324d'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', 300, 42); g.fillText(friend ? 'Yellow: A, D, W. Red: arrow keys.' : 'Drag to move, drag up high to jump', 300, 300) } else g.fillText(wait > 0 ? note : touches === 3 ? 'Last touch!' : friend ? 'First to 5' : 'Up to 3 touches each', 300, 42)
+      c.save(); c.translate(ball.x, ball.y); c.rotate(ball.x / 38); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, 0, BR, 0, 7); g.fill(); for (const [k, hex] of [[0, '#ff5a6e'], [2.09, '#ffc23d'], [4.19, '#3fa8ff']]) { c.fillStyle = hex; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, BR - 1, k, k + 1.05); c.fill() } c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); c.restore(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(ball.x - 8, ball.y - 11, 8, 5, -0.6, 0, 7); c.fill()
+      art.text(g, wins[0], 42, 50, 42, 'center', '#ffd84a'); art.text(g, wins[1], W - 42, 50, 42, 'center', '#ff8a7a')
+      if (fresh) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(155, 14, 290, 46, 23); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 18px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', 300, 43); art.text(g, friend ? 'Yellow: A, D, W. Red: arrow keys.' : 'Drag to move, drag up high to jump', 300, 300, 22) } else art.text(g, wait > 0 ? note : touches === 3 ? 'Last touch!' : friend ? 'First to 5' : 'Up to 3 touches each', 300, 42, 22)
     },
     down(x, y) { if (fresh && y < 64) return toggle(); if (!friend) { fresh = false; aim = [x, y] } },
     move(x, y) { if (aim) aim = [x, y] },
