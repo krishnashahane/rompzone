@@ -1,6 +1,6 @@
 const COLORS = ['#ffd166', '#ff7a6b', '#7be0b5', '#b79cff']
 
-export default function orbitHop({ W, H, rnd, score, end, beep }) {
+export default function orbitHop({ art, fx, W, H, rnd, score, end, beep }) {
   let planets, ship, current, camera, hops, clock, trail
   const limit = () => Math.max(3.5, 8 - hops * 0.15)
 
@@ -16,11 +16,12 @@ export default function orbitHop({ W, H, rnd, score, end, beep }) {
     const speed = 430
     ship.vx = -Math.sin(ship.angle) * ship.dir * speed
     ship.vy = Math.cos(ship.angle) * ship.dir * speed
-    ship.on = false
+    ship.on = false; fx.puff(ship.x, ship.y - camera, '#ffffff', 8)
     beep(520)
   }
 
   return {
+    at: () => [ship.x, ship.y - camera],
     start() {
       planets = [{ x: W / 2, y: 0, r: 26, orbit: 64, color: COLORS[0] }]
       hops = 0
@@ -66,27 +67,26 @@ export default function orbitHop({ W, H, rnd, score, end, beep }) {
       if (trail.length > 22) trail.shift()
     },
     draw(g) {
-      g.fillStyle = '#ffffff55'
-      for (let i = 0; i < 50; i++) g.fillRect((i * 137) % W, (((i * 211 - camera * 0.3) % H) + H) % H, 2, 2)
+      const c = g.raw
+      art.space(g, camera)
       g.translate(0, -camera)
       planets.forEach((p, i) => {
         if (p.y - camera > H + 90 || p.y - camera < -90) return
-        g.lineWidth = 2
-        g.strokeStyle = '#ffffff40'
-        g.beginPath(); g.arc(p.x, p.y, p.orbit, 0, 7); g.stroke()
-        if (i === current) {
-          g.lineWidth = 6
-          g.strokeStyle = p.color
-          g.beginPath(); g.arc(p.x, p.y, p.orbit, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, 1 - clock / limit())); g.stroke()
-        }
-        g.fillStyle = p.color
-        g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill()
-        g.fillStyle = '#00000026'
-        g.beginPath(); g.arc(p.x + p.r * 0.3, p.y + p.r * 0.2, p.r * 0.35, 0, 7); g.fill()
+        art.glow(g, p.x, p.y, p.orbit * 1.5, p.color, i === current ? 0.5 : 0.28)
+        c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.35)'; c.setLineDash([5, 9]); c.beginPath(); c.arc(p.x, p.y, p.orbit, 0, 7); c.stroke(); c.setLineDash([])
+        if (i === current) { const k = Math.max(0, 1 - clock / limit()); c.lineCap = 'round'; for (const [w, h] of [[13, art.soft(p.color, 0.3)], [6, k < 0.3 ? '#ff5a6e' : '#ffffff']]) { c.lineWidth = w; c.strokeStyle = h; c.beginPath(); c.arc(p.x, p.y, p.orbit, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); c.stroke() } }
+        const r = p.r * 1.25
+        if (i % 3 === 1) { c.strokeStyle = art.mix(p.color, '#ffffff', 0.5); c.lineWidth = 6; c.beginPath(); c.ellipse(p.x, p.y, r * 1.65, r * 0.45, -0.35, Math.PI, 0); c.stroke() }
+        art.planet(g, p.x, p.y, r, p.color, i % 2 ? 3 : 2)
+        if (i % 3 === 1) { c.beginPath(); c.ellipse(p.x, p.y, r * 1.65, r * 0.45, -0.35, 0, Math.PI); c.stroke() }
       })
-      trail.forEach(([x, y], i) => { g.fillStyle = `rgba(255,255,255,${i / 50})`; g.beginPath(); g.arc(x, y, i / 4, 0, 7); g.fill() })
-      g.fillStyle = '#fff'
-      g.beginPath(); g.arc(ship.x, ship.y, 10, 0, 7); g.fill()
+      trail.forEach(([x, y], i) => { const k = i / trail.length; c.fillStyle = art.soft(i % 2 ? '#7fe8ff' : '#ff9bd2', k * 0.6); c.beginPath(); c.arc(x, y, 2 + k * 6, 0, 7); c.fill() })
+      art.glow(g, ship.x, ship.y, 40, '#9df0ff', 0.7)
+      const a = ship.on ? ship.angle + ship.dir * Math.PI / 2 : Math.atan2(ship.vy, ship.vx)
+      g.translate(ship.x, ship.y); g.rotate(a)
+      c.fillStyle = '#ffb040'; c.beginPath(); c.moveTo(-12, -6); c.lineTo(-25 - Math.random() * 8, 0); c.lineTo(-12, 6); c.fill()
+      g.fillStyle = '#ff5a7a'; g.beginPath(); g.moveTo(-14, -14); g.lineTo(2, -4); g.lineTo(2, 4); g.lineTo(-14, 14); g.closePath(); g.fill()
+      g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(21, 0); g.quadraticCurveTo(8, -12, -13, -8); g.lineTo(-13, 8); g.quadraticCurveTo(8, 12, 21, 0); g.fill(); c.fillStyle = '#3fb8f0'; c.beginPath(); c.arc(5, 0, 4.5, 0, 7); c.fill()
     },
     down: jump,
     key(k, isDown) { if (k === ' ' && isDown) jump() },
