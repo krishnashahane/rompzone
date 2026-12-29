@@ -53,7 +53,7 @@ export function makeLevel(count, random = Math.random) {
   }
 }
 
-export default function bellBouncer({ W, H, score, end, beep, say }) {
+export default function bellBouncer({ art, W, H, score, end, beep, say }) {
   let level, number, points, shots, angle, aiming, turn, shot, step, rung, wait
 
   function next() { level = makeLevel(Math.min(9, 2 + number)); number++; shots = level.shots; rung = new Set(); shot = null; wait = 0; say(`Level ${number}. ${level.bells.length} bells, ${shots} shots.`) }
@@ -61,6 +61,7 @@ export default function bellBouncer({ W, H, score, end, beep, say }) {
   function point(x, y) { angle = Math.max(-Math.PI + 0.15, Math.min(-0.15, Math.atan2(Math.min(y, START[1] - 8) - START[1], x - START[0]))) }
 
   return {
+    at: () => (shot ? shot.path[step] : START),
     start() { number = 0; points = 0; angle = -Math.PI / 2; aiming = false; turn = 0; next() },
     update(dt) {
       if (wait > 0) { wait -= dt; if (wait <= 0) next(); return }
@@ -73,22 +74,22 @@ export default function bellBouncer({ W, H, score, end, beep, say }) {
       if (step === shot.path.length - 1) { shot = null; if (!shots) end(`You reached level ${number}. Bank shots off the bumpers ring more bells.`) }
     },
     draw(g) {
-      g.fillStyle = '#5b2b3a'; g.fillRect(0, 0, W, H)
-      g.fillStyle = '#73394b'; g.fillRect(12, 62, W - 24, H - 62)
-      g.fillStyle = '#fff'; g.font = '600 20px system-ui'; g.fillText('Level ' + number, 20, 40)
-      g.textAlign = 'right'; g.fillText('Shots left: ' + shots, W - 20, 40)
-      for (const b of level.bumpers) { g.fillStyle = '#7be0b5'; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill(); g.strokeStyle = '#17324d'; g.lineWidth = 5; g.beginPath(); g.arc(b.x, b.y, b.r - 9, 0, 7); g.stroke() }
+      const c = g.raw, t = art.T()
+      art.sky(g, '#6a2fc0', '#b83a9c', '#ff6a7a')
+      c.save(); c.translate(300, 640); for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.09)' : 'rgba(255,220,120,.07)'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 900, Math.PI + i * 0.1963, Math.PI + (i + 1) * 0.1963); c.fill() } c.restore()
+      c.fillStyle = 'rgba(40,14,90,.35)'; c.beginPath(); c.roundRect(12, 62, W - 24, H, 22); c.fill(); g.strokeStyle = '#ffc23d'; g.lineWidth = 11; g.beginPath(); g.roundRect(8, 58, W - 16, H + 40, 24); g.stroke()
+      for (let i = 0; i < 44; i++) { const p = i < 12 ? [8, 590 - i * 45] : i < 32 ? [36 + (i - 12) * 27.8, 58] : [592, 95 + (i - 32) * 45], on = (i + Math.floor(t * 3)) % 3 === 0; if (on) art.glow(g, ...p, 20, '#fff6b0', 0.9); c.fillStyle = on ? '#fffce0' : '#e8783d'; c.beginPath(); c.arc(...p, 4.5, 0, 7); c.fill() }
+      art.text(g, 'Level ' + number, 22, 38, 25, 'left'); art.text(g, 'Balls: ' + shots, W - 22, 38, 25, 'right', shots < 2 ? '#ffb0a0' : '#ffffff')
+      for (const b of level.bumpers) { art.shadow(g, b.x + 4, b.y + 9, b.r, b.r); g.fillStyle = '#1fc8b0'; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(b.x, b.y, b.r * 0.72, 0, 7); g.fill(); g.fillStyle = '#ff5a8a'; g.beginPath(); g.arc(b.x, b.y, b.r * 0.5, 0, 7); g.fill(); art.eyes(g, b.x, b.y - 1, b.r * 0.19, b.r * 0.15, shot ? Math.sign(shot.path[step][0] - b.x) : 0, 0) }
       level.bells.forEach((b, i) => {
-        g.globalAlpha = rung.has(i) ? 0.2 : 1
-        g.fillStyle = '#ffd166'; g.beginPath(); g.arc(b.x, b.y - 3, 14, Math.PI, 0); g.lineTo(b.x + 18, b.y + 12); g.lineTo(b.x - 18, b.y + 12); g.fill()
-        g.fillStyle = '#fff'; g.beginPath(); g.arc(b.x, b.y + 15, 5, 0, 7); g.fill()
-        g.globalAlpha = 1
+        const hit = rung.has(i), sway = hit ? 0 : Math.sin(t * 3 + i) * 0.12; c.globalAlpha = hit ? 0.25 : 1; if (!hit) art.glow(g, b.x, b.y, 48, '#ffe27a', 0.6)
+        c.save(); c.translate(b.x, b.y - 18); c.rotate(sway); g.fillStyle = '#c97a1a'; g.beginPath(); g.arc(0, 36, 6.5, 0, 7); g.fill(); g.fillStyle = '#ffc52e'; g.beginPath(); g.moveTo(-6, 0); g.bezierCurveTo(-22, 6, -13, 24, -23, 33); g.lineTo(23, 33); g.bezierCurveTo(13, 24, 22, 6, 6, 0); g.closePath(); g.fill(); g.fillStyle = '#ff5a6e'; g.beginPath(); g.ellipse(-8, -1, 9, 5, 0.4, 0, 7); g.fill(); g.beginPath(); g.ellipse(8, -1, 9, 5, -0.4, 0, 7); g.fill(); c.restore(); c.globalAlpha = 1
       })
-      if (!shot && wait <= 0) { g.fillStyle = '#ffffffb0'; fly(level, angle, 330).path.forEach(([x, y], i) => { if (i % 6 === 5) { g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill() } }) }
-      g.save(); g.translate(...START); g.rotate(angle); g.fillStyle = '#17324d'; g.beginPath(); g.roundRect(-20, -17, 58, 34, 12); g.fill(); g.restore()
-      g.fillStyle = '#ff7a6b'; g.beginPath(); g.arc(START[0], START[1] + 6, 26, 0, 7); g.fill()
-      if (shot) { g.fillStyle = '#fff'; g.beginPath(); g.arc(...shot.path[step], BALL, 0, 7); g.fill() }
-      if (wait > 0) { g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 40px system-ui'; g.fillText('All rung!', W / 2, 480) }
+      if (!shot && wait <= 0) fly(level, angle, 330).path.forEach(([x, y], i) => { if (i % 6 === 5) { c.fillStyle = `rgba(255,255,255,${1 - i / 110})`; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill() } })
+      art.shadow(g, START[0], 594, 58, 10); c.save(); c.translate(...START); c.rotate(angle); g.fillStyle = '#5a3fd0'; g.beginPath(); g.roundRect(-26, -23, 78, 46, 15); g.fill(); g.fillStyle = '#ffc23d'; g.beginPath(); g.roundRect(42, -27, 15, 54, 6); g.fill(); c.restore()
+      g.fillStyle = '#ff5a6e'; g.beginPath(); g.arc(START[0], START[1] + 12, 31, 0, 7); g.fill(); g.fillStyle = '#ffe27a'; g.beginPath(); g.arc(START[0], START[1] + 12, 13, 0, 7); g.fill()
+      if (shot) { for (let k = 14; k > 0; k--) { const q = shot.path[Math.max(0, step - k * 3)]; c.fillStyle = `rgba(255,255,255,${0.4 - k * 0.026})`; c.beginPath(); c.arc(...q, BALL * (1 - k * 0.05), 0, 7); c.fill() } g.fillStyle = '#ffffff'; g.beginPath(); g.arc(...shot.path[step], BALL + 1, 0, 7); g.fill() }
+      if (wait > 0) art.text(g, 'All rung!', W / 2, 470, 54, 'center', '#ffe27a')
     },
     down(x, y) { if (!shot) { aiming = true; point(x, y) } },
     move(x, y) { if (!shot) point(x, y) },
