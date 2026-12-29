@@ -11,7 +11,7 @@ export function nextLedge(prev, height, random = Math.random) {
   return { x, base: x, y: prev.y - (72 + 50 * hard * random() + 12 * random()), w: 104 - 38 * hard, kind: roll < 0.1 ? 'spring' : roll < 0.1 + hard * 0.35 ? 'loose' : roll < 0.15 + hard * 0.6 ? 'cart' : 'rock', phase: random() * 6 }
 }
 
-export default function springGoat({ W, H, score, end, beep }) {
+export default function springGoat({ art, fx, W, H, score, end, beep }) {
   let goat, ledges, camera, mist, best, aim, keys, time
 
   return {
@@ -35,7 +35,8 @@ export default function springGoat({ W, H, score, end, beep }) {
         if (l.gone || goat.vy <= 0 || before > l.y || goat.y < l.y || Math.abs(goat.x - l.x) > l.w / 2 + 14) continue
         goat.y = l.y
         goat.vy = l.kind === 'spring' ? -JUMP * 1.5 : -JUMP
-        if (l.kind === 'loose') l.gone = true
+        fx.puff(goat.x, l.y - camera, l.kind === 'spring' ? '#ff7a6b' : '#ffffff', 6)
+        if (l.kind === 'loose') { l.gone = true; fx.burst(l.x, l.y - camera, '#c98f5a', 8) }
         beep(l.kind === 'spring' ? 760 : 420, 0.08)
         break
       }
@@ -48,29 +49,32 @@ export default function springGoat({ W, H, score, end, beep }) {
       if (goat.y > mist + 10 || goat.y > camera + H + 40) end('The mist caught up. Keep climbing.')
     },
     draw(g) {
-      g.fillStyle = '#2f6f8f'; g.fillRect(0, 0, W, H)
-      g.fillStyle = '#3d83a3'
-      for (let i = 0; i < 4; i++) { const y = (((i * 230 - camera * 0.3) % 920) + 920) % 920 - 200; g.beginPath(); g.moveTo(0, y + 260); g.lineTo(150 + i * 90, y); g.lineTo(W, y + 300); g.lineTo(W, y + 340); g.lineTo(0, y + 320); g.fill() }
+      const c = g.raw
+      art.sky(g, '#2f7fe0', '#7fc8f5', '#ffe0b0')
+      art.sun(g, 480, 120, 34, '#fff0a8')
+      for (let i = 0; i < 6; i++) art.cloud(g, art.mod(art.noise(i) * 700 + time * 8 * (i % 2 ? 1 : -1), 760) - 80, art.mod(i * 190 - camera * 0.22, 1140) - 120, 0.8 + art.noise(i + 5) * 0.8, '#ffffff', 0.85)
+      const m = art.mod(-camera * 0.12, 1300)
+      art.ridge(g, '#8fa6e8', 330 + m * 0.5, 120, 60, '#cfe0ff', 1.6); art.ridge(g, '#5f8f9c', 470 + m, 90, 330, '#9cc8b0', 1.2)
       g.translate(0, -camera)
       for (const l of ledges) {
         if (l.gone) continue
-        const x = l.x - l.w / 2
-        g.fillStyle = l.kind === 'loose' ? '#c98f5a' : l.kind === 'cart' ? '#b79cff' : '#4d5f52'
-        g.beginPath(); g.roundRect(x, l.y, l.w, 20, 8); g.fill()
-        g.fillStyle = l.kind === 'loose' ? '#e0b183' : l.kind === 'cart' ? '#ded0ff' : '#a6dc7c'; g.fillRect(x + 4, l.y, l.w - 8, 7)
-        if (l.kind === 'loose') { g.strokeStyle = '#17324d'; g.lineWidth = 2; g.beginPath(); g.moveTo(l.x - 12, l.y + 3); g.lineTo(l.x, l.y + 11); g.lineTo(l.x + 8, l.y + 5); g.stroke() }
-        if (l.kind === 'spring') { g.fillStyle = '#ff7a6b'; g.beginPath(); g.arc(l.x, l.y, 22, Math.PI, 0); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(l.x - 8, l.y - 10, 4, 0, 7); g.arc(l.x + 8, l.y - 9, 4, 0, 7); g.fill() }
+        const x = l.x - l.w / 2, [rock, turf] = { loose: ['#b06a3f', '#f0b46a'], cart: ['#7a56d0', '#cdb4ff'] }[l.kind] ?? ['#7d6a8c', '#6fd05a']
+        g.fillStyle = rock; g.beginPath(); g.moveTo(x, l.y + 4); g.lineTo(x + l.w, l.y + 4); g.lineTo(x + l.w * 0.86, l.y + 25); g.lineTo(x + l.w * 0.6, l.y + 21); g.lineTo(x + l.w * 0.42, l.y + 34); g.lineTo(x + l.w * 0.2, l.y + 22); g.closePath(); g.fill()
+        g.fillStyle = turf; g.beginPath(); g.roundRect(x - 4, l.y - 4, l.w + 8, 14, 7); g.fill()
+        if (l.kind === 'rock' && l.w < 200) { c.fillStyle = turf; for (let i = 0; i < l.w / 13; i++) { c.beginPath(); c.ellipse(x + 6 + i * 13, l.y + 9, 6, 7 + (i % 2) * 4, 0, 0, 7); c.fill() } if (art.noise(l.base) > 0.4) art.flower(g, x + l.w * 0.8, l.y - 2, 0.9, art.noise(l.y) > 0.5 ? '#ff8fc0' : '#ffffff') }
+        if (l.kind === 'loose') { c.strokeStyle = '#5a2a1a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(l.x - 14, l.y - 2); c.lineTo(l.x - 3, l.y + 9); c.lineTo(l.x + 2, l.y + 4); c.lineTo(l.x + 10, l.y + 18); c.stroke() }
+        if (l.kind === 'spring') { g.fillStyle = '#fff0d8'; g.beginPath(); g.roundRect(l.x - 11, l.y - 16, 22, 18, 6); g.fill(); g.fillStyle = '#ff4f5e'; g.beginPath(); g.ellipse(l.x, l.y - 13, 31, 23, 0, Math.PI, 0); g.closePath(); g.fill(); c.fillStyle = '#ffffff'; for (const [a, b, r] of [[-15, -20, 5], [2, -28, 5.5], [17, -19, 4]]) { c.beginPath(); c.arc(l.x + a, l.y + b, r, 0, 7); c.fill() } }
       }
-      g.save(); g.translate(goat.x, goat.y); g.scale(goat.face, 1)
-      g.fillStyle = '#17324d'; for (const lx of [-15, -6, 6, 14]) g.fillRect(lx - 2, -13, 5, goat.vy < 0 ? 13 : 10)
-      g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-24, -37, 46, 27, 13); g.fill()
-      g.beginPath(); g.roundRect(12, -54, 24, 20, 8); g.fill()
-      g.strokeStyle = '#ffd166'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(12, -56, 11, -1.5, 0.5); g.stroke()
-      g.fillStyle = '#17324d'; g.beginPath(); g.arc(27, -46, 2.8, 0, 7); g.fill()
+      const up = goat.vy < 0, k = Math.max(-1, Math.min(1, goat.vy / 660))
+      g.save(); g.translate(goat.x, goat.y); g.scale(goat.face * 1.25, 1.25 * (1 - k * 0.06)); c.rotate(k * 0.16)
+      for (const [x, s] of [[-17, -1], [-8, -1], [7, 1], [15, 1]]) { c.strokeStyle = x === -8 || x === 7 ? '#c9c2e8' : '#e8e4fa'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, -16); c.lineTo(x + (up ? -s * 1 : s * 7), up ? 0 : -5); c.stroke(); c.fillStyle = '#4a3a6e'; c.beginPath(); c.arc(x + (up ? -s * 1 : s * 7), up ? 0 : -5, 3.6, 0, 7); c.fill() }
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-2, -26, 27, 17, 0, 0, 7); g.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(-29, -33, 6, 0, 7); c.fill()
+      g.fillStyle = '#ff5a7a'; g.beginPath(); g.roundRect(13, -42, 13, 17, 5); g.fill()
+      g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(27, -49, 17, 14, 0.15, 0, 7); g.fill()
+      for (const [x, y] of [[17, -61], [26, -64]]) { c.strokeStyle = '#d98f2a'; c.lineWidth = 6; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 3, y - 17, x - 17, y - 14); c.stroke() }
+      g.fillStyle = '#e8e0fa'; g.beginPath(); g.ellipse(11, -49, 10, 5, 0.5, 0, 7); g.fill(); art.eyes(g, 30, -52, 5.5, 4.6, 0.6, k); c.fillStyle = '#ff9fb8'; c.beginPath(); c.ellipse(41, -46, 4, 3, 0, 0, 7); c.fill(); c.fillStyle = '#e8e4fa'; c.beginPath(); c.moveTo(29, -37); c.lineTo(38, -38); c.lineTo(32, -25); c.fill()
       g.restore()
-      g.fillStyle = '#e8f1f6e6'; g.beginPath(); g.moveTo(0, mist + 900)
-      for (let x = 0; x <= W; x += 15) g.lineTo(x, mist + Math.sin(x / 45 + time * 2) * 10)
-      g.lineTo(W, mist + 900); g.fill()
+      for (const [off, a] of [[-26, 0.45], [0, 0.95]]) { c.fillStyle = `rgba(245,240,255,${a})`; c.beginPath(); c.moveTo(-20, mist + 900); for (let x = -20; x <= W + 20; x += 12) c.lineTo(x, mist + off + Math.sin(x / 48 + time * 1.8 + off) * 12 + Math.sin(x / 19 + time) * 4); c.lineTo(W + 20, mist + 900); c.fill() }
     },
     down(x) { aim = x },
     move(x) { aim = x },
