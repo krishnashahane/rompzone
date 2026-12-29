@@ -26,7 +26,7 @@ document.addEventListener('click', (event) => {
 
 for (const card of document.querySelectorAll('.card[data-medals]')) {
   let best = 0
-  try { best = Number(localStorage.getItem(PREFIX + 'best:' + card.dataset.slug)) || 0 } catch { /* storage is off */ }
+  try { best = Math.max(...['', ':turbo'].map((k) => Number(localStorage.getItem(PREFIX + 'best:' + card.dataset.slug + k)) || 0)) } catch { /* storage is off */ }
   const won = JSON.parse(card.dataset.medals).filter((m) => best >= m).length
   if (!won) continue
   const badge = document.createElement('span')
@@ -45,7 +45,7 @@ if (all) {
     const words = $('search').value.trim().toLowerCase().split(/\s+/)
     let count = 0
     for (const card of cards) {
-      const kind = filter === 'all' || card.dataset.kind === filter || (filter === 'two' && card.dataset.two === 'true')
+      const kind = filter === 'all' || card.dataset.kind === filter || (filter === 'two' && card.dataset.two === 'true') || (filter === 'deep' && card.dataset.deep === 'true')
       card.hidden = !(kind && words.every((w) => card.dataset.find.includes(w)))
       if (!card.hidden) count++
     }
