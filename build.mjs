@@ -1,6 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { games } from './src/games.mjs'
+import { ads } from './src/ads.mjs'
 import { pages } from './src/pages.mjs'
 
 const SITE = 'https://rompzone.vercel.app'
@@ -13,8 +14,14 @@ for (const dir of ['games', 'art']) mkdirSync(new URL(dir, out))
 
 // One version for all assets, so a new release never mixes with old cached files.
 const hash = createHash('sha256').update(JSON.stringify(games))
-for (const file of ['style.css', 'app.js', ...readdirSync(new URL('public/play', root)).sort().map((f) => 'play/' + f)]) hash.update(readFileSync(new URL('public/' + file, root)))
+for (const file of ['style.css', 'app.js', 'ads.js', ...readdirSync(new URL('public/play', root)).sort().map((f) => 'play/' + f)]) hash.update(readFileSync(new URL('public/' + file, root)))
 const v = hash.digest('hex').slice(0, 10)
+
+// `node build.mjs --preview-ads` shows grey boxes where ads would go. Never deploy that build.
+const preview = process.argv.includes('--preview-ads')
+const adsOn = preview || Boolean(ads.client && ads.side && ads.below)
+const ad = (place) => !adsOn ? '' : `<aside class="ad ad-${place}" aria-label="Advertisements"><p>Advertisements</p>${preview ? '<div class="ad-box"></div>' : `<ins class="adsbygoogle ad-box" data-ad-client="${ads.client}" data-ad-slot="${ads[place]}"></ins>`}</aside>`
+const adScripts = adsOn && !preview ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads.client}" crossorigin="anonymous"></script>\n<script type="module" src="/ads.js?v=${v}"></script>\n` : ''
 
 const attr = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 const write = (path, text) => writeFileSync(new URL(path, out), text)
@@ -84,16 +91,16 @@ for (const [i, g] of games.entries()) {
   write(`games/${g.slug}.html`, layout({
     title: `${g.name}, free ${g.kind.toLowerCase()} game`, path: `/games/${g.slug}`, current: g.slug, image: g.slug, description: `${g.line} Play ${g.name} free in your browser.`,
     head: `<script type="application/ld+json">${JSON.stringify(data)}</script>`,
-    script: `<script type="module" src="/play/kit.js?v=${v}"></script>\n`,
+    script: `<script type="module" src="/play/kit.js?v=${v}"></script>\n${adScripts}`,
     body: `<div class="title"><h1>${g.name}</h1><p>${g.line}</p></div>
-<section class="stage" data-game="${g.slug}" data-version="${v}" data-name="${g.name}" aria-label="${g.name} game">
+<div class="play${adsOn ? ' with-ad' : ''}"><section class="stage" data-game="${g.slug}" data-version="${v}" data-name="${g.name}" aria-label="${g.name} game">
 <div class="hud"><p>Score <b id="score">0</b></p><p>Best <b id="best">0</b></p><div class="hud-buttons"><button type="button" id="pause" disabled>Pause</button><button type="button" id="sound">Sound: on</button><button type="button" id="full" hidden>Full screen</button></div></div>
 <div class="screen"><canvas id="board" width="600" height="600" tabindex="0" role="img" aria-label="${g.name} game board"></canvas>
 <div class="overlay" id="overlay"><h2 id="overlay-title">${g.name}</h2><p id="overlay-text">${g.controls[0][0]}: ${g.controls[0][1].toLowerCase()}.</p><button type="button" class="button" id="play" disabled>Play</button><button type="button" class="button quiet" id="share" hidden>Share score</button><noscript><p>Turn on JavaScript to play.</p></noscript></div></div>
-<p class="sr" id="status" role="status"></p></section>
+<p class="sr" id="status" role="status"></p></section>${ad('side')}</div>
 <div class="guide"><section><h2>How to play</h2>${g.about.map((p) => `<p>${p}</p>`).join('')}</section>
 <section><h2>Controls</h2><dl>${g.controls.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}<div><dt>P</dt><dd>Pause or keep playing</dd></div></dl></section>
-<section><h2>Tips</h2><ul>${g.tips.map((t) => `<li>${t}</li>`).join('')}</ul></section></div>
+<section><h2>Tips</h2><ul>${g.tips.map((t) => `<li>${t}</li>`).join('')}</ul></section></div>${ad('below')}
 <section><h2>More games</h2><ul class="grid">${more.map(card).join('\n')}</ul></section>`,
   }))
 }
