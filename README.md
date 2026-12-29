@@ -10,8 +10,10 @@ The site is static, with no dependencies. You need Node 22 or newer.
 ## Adding a game
 
 1. Add `public/play/<slug>.js`. It exports a function that takes the shared tools from `kit.js` and returns `start`, `draw` and, when needed, `update`, `down`, `move`, `up` and `key`.
-2. Add its text and cover art to `src/games.mjs`.
-3. Add a 1200 by 630 preview picture as `public/og/<slug>.png`. Without one, links show the home page picture.
+2. Add its text and medal scores to `src/games.mjs`, and a 520x390 picture of real play as `public/covers/<slug>.webp`.
+
+The tools include `art` (scenery and characters, `art.js`) and `fx` (sparks and shake). Plain shapes are shaded by `lit.js`. The Fredoka font is under the SIL Open Font License, see `public/fonts/OFL.txt`.
+3. Add a 1200 by 630 preview picture as `public/og/<slug>.jpg`. Without one, links show the home page picture.
 
 ## Adding ads later
 
