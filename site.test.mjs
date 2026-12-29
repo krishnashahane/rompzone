@@ -8,6 +8,11 @@ import * as meadow from './public/play/meadow-duel.js'
 import * as canal from './public/play/canal-dash.js'
 import * as kiln from './public/play/kiln-drop.js'
 import { ground } from './public/play/dune-rider.js'
+import * as bell from './public/play/bell-bouncer.js'
+import * as honey from './public/play/honey-works.js'
+import * as eel from './public/play/ribbon-eel.js'
+import { nextLedge } from './public/play/spring-goat.js'
+import { dailyLevels } from './public/play/daily-paths.js'
 import { games } from './src/games.mjs'
 
 execFileSync('node', ['build.mjs'])
@@ -57,6 +62,33 @@ test('kiln pots join, chain and always finish', () => {
       shelf.forEach((col, a) => col.forEach((v, b) => { assert.notEqual(v, col[b + 1]); assert.notEqual(v, shelf[a + 1]?.[b]) }))
     }
   }
+})
+
+test('daily boards are the same for one date and solvable for two years', () => {
+  const shape = (d) => JSON.stringify(dailyLevels(new Date(d)).map((l) => [[...l.rocks], l.start, l.goal, l.par]))
+  assert.equal(shape('2027-01-01T00:00:00Z'), shape('2027-01-01T23:59:00Z'))
+  assert.notEqual(shape('2027-01-01'), shape('2027-01-02'))
+  for (let i = 0; i < 730; i++) for (const l of dailyLevels(new Date(Date.UTC(2026, 11, 28 + i)))) assert.equal(frost.solve(l), l.par)
+})
+
+test('bell levels can be cleared and ledges stay in reach', () => {
+  for (let i = 0; i < 40; i++) { const l = bell.makeLevel(3 + (i % 7)); assert.ok(l.shots >= 3 && l.shots <= 6) }
+  let ledge = { x: 300, y: 0 }
+  for (let i = 0; i < 5000; i++) {
+    const next = nextLedge(ledge, i * 5)
+    assert.ok(next.x >= 60 && next.x <= 540 && ledge.y - next.y < 150)
+    ledge = next
+  }
+})
+
+test('honey saves are checked, prices rise, and eel loops hold what is inside', () => {
+  for (const bad of [null, {}, { honey: 'x', total: 1, owned: [] }, { honey: 1, total: 1, owned: [0, 0, 0, 0, 0, -1] }]) assert.equal(honey.clean(bad).honey, 0)
+  assert.equal(honey.clean({ honey: 5, total: 9, owned: [1, 2, 0, 0, 0, 0] }).total, 9)
+  for (const item of honey.ITEMS) assert.ok(honey.price(item, 1) > honey.price(item, 0))
+  assert.deepEqual([999, 1000, 1234567].map(honey.short), ['999', '1K', '1.23M'])
+  const square = [[0, 0], [10, 0], [10, 10], [0, 10]]
+  assert.ok(eel.inLoop([5, 5], square) && !eel.inLoop([15, 5], square))
+  assert.ok(eel.cross([0, 0], [10, 10], [0, 10], [10, 0]) && !eel.cross([0, 0], [1, 1], [5, 0], [5, 9]))
 })
 
 test('every internal link and file exists, and no page has inline code', () => {
