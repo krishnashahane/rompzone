@@ -2,7 +2,7 @@ const GRAVITY = 900
 const RIM = 36
 const BALL = 21
 
-export default function hoopHarbour({ W, H, rnd, score, end, beep, say }) {
+export default function hoopHarbour({ art, fx, W, H, rnd, score, end, beep, say }) {
   let ball, hoop, pull, from, points, misses, streak, time, held, note, noteTime
 
   function set() {
@@ -20,6 +20,7 @@ export default function hoopHarbour({ W, H, rnd, score, end, beep, say }) {
   function tell(text) { note = text; noteTime = 1.1; say(text) }
 
   return {
+    at: () => [hoop.x, hoop.y],
     start() { points = 0; misses = 0; streak = 0; time = 0; held = new Set(); note = ''; noteTime = 0; set(); move() },
     update(dt) {
       time += dt; noteTime -= dt
@@ -46,7 +47,7 @@ export default function hoopHarbour({ W, H, rnd, score, end, beep, say }) {
           if (gap >= BALL + 4 || !gap) continue
           const nx = dx / gap, ny = dy / gap
           const dot = ball.vx * nx + ball.vy * ny
-          if (dot < 0) { ball.vx -= 1.6 * dot * nx; ball.vy -= 1.6 * dot * ny; if (ball.clean) beep(210, 0.08, 'triangle'); ball.clean = false }
+          if (dot < 0) { ball.vx -= 1.6 * dot * nx; ball.vy -= 1.6 * dot * ny; if (ball.clean) { beep(210, 0.08, 'triangle'); fx.shake(5) } ball.clean = false }
           ball.x = hoop.x + side + nx * (BALL + 4); ball.y = hoop.y + ny * (BALL + 4)
         }
         if (ball.vy > 0 && before < hoop.y && ball.y >= hoop.y && Math.abs(ball.x - hoop.x) < RIM) {
@@ -67,26 +68,26 @@ export default function hoopHarbour({ W, H, rnd, score, end, beep, say }) {
       }
     },
     draw(g) {
-      g.fillStyle = '#ffb98a'; g.fillRect(0, 0, W, H)
-      g.fillStyle = '#ffe3b0'; g.beginPath(); g.arc(120, 330, 60, 0, 7); g.fill()
-      g.fillStyle = '#2c7f91'; g.fillRect(0, 370, W, 170)
-      g.fillStyle = '#ffffff30'; for (let i = 0; i < 9; i++) g.fillRect((i * 83 + 20) % W, 390 + (i * 37) % 130, 46, 4)
-      g.fillStyle = '#8a5434'; g.fillRect(0, 526, W, 74)
-      g.fillStyle = '#6d3f26'; for (let x = 60; x < W; x += 75) g.fillRect(x, 526, 4, 74)
-      g.strokeStyle = '#17324d'; g.lineWidth = 5; g.beginPath(); g.moveTo(hoop.x, 0); g.lineTo(hoop.x, hoop.y - 86); g.moveTo(hoop.x - RIM, hoop.y); g.lineTo(hoop.x, hoop.y - 86); g.lineTo(hoop.x + RIM, hoop.y); g.stroke()
-      g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath()
-      for (let i = -3; i <= 3; i++) { g.moveTo(hoop.x + i * 11, hoop.y); g.lineTo(hoop.x + i * 6, hoop.y + 46) }
-      g.stroke()
-      if (!ball.live && pull.y >= 40) {
-        g.fillStyle = '#17324d'
-        for (let i = 1; i < 9; i++) { const t = i * 0.055; g.beginPath(); g.arc(ball.x - pull.x * 5 * t, ball.y - pull.y * 5 * t + GRAVITY * t * t / 2, 5 - i * 0.3, 0, 7); g.fill() }
-      }
-      g.fillStyle = '#e5603f'; g.beginPath(); g.arc(ball.x, ball.y, BALL, 0, 7); g.fill()
-      g.strokeStyle = '#17324d'; g.lineWidth = 2.5; g.beginPath(); g.arc(ball.x, ball.y, BALL, 0, 7); g.moveTo(ball.x - BALL, ball.y); g.lineTo(ball.x + BALL, ball.y); g.moveTo(ball.x, ball.y - BALL); g.lineTo(ball.x, ball.y + BALL); g.stroke()
-      g.strokeStyle = '#c23b2e'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(hoop.x - RIM, hoop.y); g.lineTo(hoop.x + RIM, hoop.y); g.stroke()
-      g.fillStyle = '#17324d'; g.font = '600 20px system-ui'; g.fillText('Misses: ' + misses + ' of 3', 20, 36)
-      g.textAlign = 'center'
-      if (noteTime > 0) { g.font = '800 34px system-ui'; g.fillText(note, W / 2, 90) } else if (!points && !ball.live) g.fillText('Pull back, then let go', W / 2, 578 - 230)
+      const c = g.raw
+      art.sky(g, '#4a5fe0', '#ff8f9c', '#ffd98a', '#ffd98a')
+      art.sun(g, 130, 330, 52, '#fff0a0'); art.cloud(g, art.mod(220 + time * 6, 760) - 80, 120, 1, '#ffd0d8', 0.9); art.cloud(g, art.mod(560 + time * 4, 760) - 80, 220, 0.7, '#ffd0d8', 0.8)
+      art.ridge(g, '#9a6fd0', 372, 30, 80, '#e890b0', 0.6)
+      g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(497, 400); g.lineTo(505, 270); g.lineTo(537, 270); g.lineTo(545, 400); g.closePath(); g.fill(); c.fillStyle = '#ff5a5a'; for (const y of [292, 336, 376]) c.fillRect(502 - (y - 292) * 0.05, y, 38 + (y - 292) * 0.1, 17); g.fillStyle = '#ff5a5a'; g.beginPath(); g.moveTo(498, 252); g.lineTo(521, 228); g.lineTo(544, 252); g.closePath(); g.fill(); g.fillStyle = '#ffe27a'; g.fillRect(508, 252, 26, 18); art.glow(g, 521, 260, 80, '#ffe27a', 0.6 + 0.3 * Math.sin(time * 2))
+      art.water(g, 388, 150, '#2f8fd8')
+      const bx = art.mod(time * 14, 760) - 80; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(bx, 372); g.lineTo(bx, 418); g.lineTo(bx + 34, 418); g.closePath(); g.fill(); g.fillStyle = '#e8456a'; g.beginPath(); g.moveTo(bx - 28, 421); g.lineTo(bx + 40, 421); g.lineTo(bx + 28, 437); g.lineTo(bx - 18, 437); g.closePath(); g.fill()
+      for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#b8743f' : '#c9834a'; g.beginPath(); g.roundRect(i * 70 - 14, 528, 68, 90, 5); g.fill() }
+      g.fillStyle = '#8a5430'; g.beginPath(); g.roundRect(-20, 520, 640, 17, 6); g.fill()
+      c.strokeStyle = '#4a3a8c'; c.lineWidth = 5; c.beginPath(); c.moveTo(hoop.x, -10); c.lineTo(hoop.x, hoop.y - 100); c.stroke()
+      g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(hoop.x - 58, hoop.y - 102, 116, 82, 9); g.fill(); c.strokeStyle = '#ff5a5a'; c.lineWidth = 5; c.strokeRect(hoop.x - 24, hoop.y - 68, 48, 34)
+      c.strokeStyle = '#a8292a'; c.lineWidth = 8; c.beginPath(); c.ellipse(hoop.x, hoop.y, RIM, 9, 0, Math.PI, 0); c.stroke()
+      if (!ball.live && pull.y >= 40) for (let i = 1; i < 10; i++) { const t = i * 0.055; c.globalAlpha = 1 - i * 0.08; c.fillStyle = '#ffffff'; c.strokeStyle = '#4a3a8c'; c.lineWidth = 2; c.beginPath(); c.arc(ball.x - pull.x * 5 * t, ball.y - pull.y * 5 * t + GRAVITY * t * t / 2, 7 - i * 0.4, 0, 7); c.fill(); c.stroke(); c.globalAlpha = 1 }
+      art.shadow(g, ball.x, 526, 24 - Math.max(0, 505 - ball.y) * 0.03, 5)
+      c.save(); c.translate(ball.x, ball.y); c.rotate(ball.x / 40); g.fillStyle = '#ff8a2a'; g.beginPath(); g.arc(0, 0, BALL, 0, 7); g.fill(); c.strokeStyle = '#7a2f1a'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-BALL, 0); c.lineTo(BALL, 0); c.moveTo(0, -BALL); c.lineTo(0, BALL); c.moveTo(-15, -15); c.quadraticCurveTo(-4, 0, -15, 15); c.moveTo(15, -15); c.quadraticCurveTo(4, 0, 15, 15); c.stroke(); c.restore()
+      const sway = noteTime > 0.7 ? Math.sin(time * 30) * 4 : 0
+      c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 3; c.beginPath(); for (let i = -4; i <= 4; i++) { c.moveTo(hoop.x + i * 9, hoop.y + 6); c.lineTo(hoop.x + i * 5 + sway, hoop.y + 52) } for (const [y, w] of [[20, 30], [35, 25], [50, 21]]) { c.moveTo(hoop.x - w + sway * 0.6, hoop.y + y); c.lineTo(hoop.x + w + sway * 0.6, hoop.y + y) } c.stroke()
+      c.strokeStyle = '#ff4b3e'; c.lineWidth = 9; c.beginPath(); c.ellipse(hoop.x, hoop.y, RIM, 9, 0, 0, Math.PI); c.stroke(); c.strokeStyle = '#ffb0a0'; c.lineWidth = 3; c.beginPath(); c.ellipse(hoop.x, hoop.y - 1, RIM, 9, 0, 0.3, 2.2); c.stroke()
+      art.hearts(g, 3 - misses)
+      if (noteTime > 0) art.text(g, note, W / 2, 100, 40, 'center', '#ffe27a'); else if (!points && !ball.live) art.text(g, 'Pull back, then let go', W / 2, 580, 24)
     },
     down(x, y) { if (!ball.live) from = [x, y] },
     move(x, y) { if (from && !ball.live) { pull = { x: x - from[0], y: Math.max(0, y - from[1]) }; limit() } },
