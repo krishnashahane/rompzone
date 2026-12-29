@@ -127,15 +127,17 @@ export function lit(ctx, size) {
 // Sparks, pop-up text and shake. Positions are board positions.
 export function effects(calm) {
   let bits = [], words = [], power = 0
-  return {
+  const self = {
+    map: null, // turns game positions into board positions in 3D games
     clear() { bits = []; words = []; power = 0 },
     burst(x, y, color = '#ffd166', n = 14) {
+      if (self.map) [x, y] = self.map(x, y)
       if (calm) n = 4
       for (let i = 0; i < n && bits.length < 160; i++) { const a = Math.random() * 6.3, v = 60 + Math.random() * 230; bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, r: 2.5 + Math.random() * 5, t: 0.45 + Math.random() * 0.4, color: i % 3 ? color : '#ffffff', spin: Math.random() * 6 }) }
       bits.push({ ring: true, x, y, r: 10, t: 0.35, color })
     },
-    puff(x, y, color = '#ffffff', n = 3) { if (!calm) for (let i = 0; i < n && bits.length < 160; i++) bits.push({ x, y, vx: (Math.random() - 0.5) * 70, vy: -Math.random() * 40, r: 3 + Math.random() * 5, t: 0.35 + Math.random() * 0.25, color, soft: true, spin: 0 }) },
-    pop(text, x, y) { words.push({ text, x: Math.max(50, Math.min(550, x)), y: Math.max(70, y), t: 0.85 }) },
+    puff(x, y, color = '#ffffff', n = 3) { if (self.map) [x, y] = self.map(x, y); if (!calm) for (let i = 0; i < n && bits.length < 160; i++) bits.push({ x, y, vx: (Math.random() - 0.5) * 70, vy: -Math.random() * 40, r: 3 + Math.random() * 5, t: 0.35 + Math.random() * 0.25, color, soft: true, spin: 0 }) },
+    pop(text, x, y) { if (self.map) [x, y] = self.map(x, y); words.push({ text, x: Math.max(50, Math.min(550, x)), y: Math.max(70, y), t: 0.85 }) },
     shake(k) { if (!calm) power = Math.max(power, k) },
     busy: () => bits.length > 0 || words.length > 0 || power > 0.3,
     offset: () => (power > 0.3 ? [(Math.random() - 0.5) * power, (Math.random() - 0.5) * power] : [0, 0]),
@@ -160,4 +162,5 @@ export function effects(calm) {
       c.globalAlpha = 1
     },
   }
+  return self
 }
