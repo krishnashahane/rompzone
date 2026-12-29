@@ -47,7 +47,7 @@ export function makeLevel(turns, random = Math.random) {
   }
 }
 
-export default function mirrorBeam({ W, score, end, beep }) {
+export default function mirrorBeam({ art, W, score, end, beep }) {
   const S = 72, OX = 60, OY = 72
   let level, solved, time, won, cursor, keys
 
@@ -60,6 +60,7 @@ export default function mirrorBeam({ W, score, end, beep }) {
   }
 
   return {
+    at: () => [OX + (level.gem % N + 0.5) * S, OY + (Math.floor(level.gem / N) + 0.5) * S],
     start() { solved = 0; time = 45; cursor = [3, 3]; keys = false; next() },
     update(dt) {
       if (won) { won -= dt; if (won <= 0) next(); return }
@@ -67,30 +68,24 @@ export default function mirrorBeam({ W, score, end, beep }) {
       if (time <= 0) { time = 0; end('The lamp went dark.') }
     },
     draw(g) {
-      const at = ([x, y]) => [OX + (x + 0.5) * S, OY + (y + 0.5) * S]
-      g.fillStyle = '#ffffff33'; g.fillRect(OX, 28, N * S, 16)
-      g.fillStyle = time > 10 ? '#7be0b5' : '#ff7a6b'; g.fillRect(OX, 28, N * S * time / 60, 16)
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-        g.fillStyle = level.mirrors.has(id(x, y)) ? '#2b557a' : '#17324d'
-        g.beginPath(); g.roundRect(OX + x * S + 2, OY + y * S + 2, S - 4, S - 4, 10); g.fill()
-      }
-      const beam = trace(level)
-      g.lineJoin = 'round'; g.lineCap = 'round'
-      for (const [color, width] of [['#ffd16655', 16], ['#ffd166', 5]]) {
-        g.strokeStyle = color; g.lineWidth = width; g.beginPath()
-        beam.points.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(p))); g.stroke()
-      }
-      for (const [cell, m] of level.mirrors) {
-        const [x, y] = at([cell % N, Math.floor(cell / N)])
-        const k = m === 1 ? 1 : -1
-        g.strokeStyle = '#fff'; g.lineWidth = 7
-        g.beginPath(); g.moveTo(x - 21, y + 21 * k); g.lineTo(x + 21, y - 21 * k); g.stroke()
-      }
+      const c = g.raw, B = N * S, at = ([x, y]) => [OX + (x + 0.5) * S, OY + (y + 0.5) * S], t = art.T()
+      art.sky(g, '#3a1a7c', '#5a2aa8', '#24105a'); art.glow(g, 60, 560, 280, '#ff4fa8', 0.4); art.glow(g, 560, 80, 280, '#2fc8f0', 0.4)
+      for (let i = 0; i < 16; i++) { const left = i % 2, x = left ? 14 + art.noise(i) * 22 : 578 + art.noise(i) * 14, y = 90 + i * 34, h = 26 + art.noise(i + 4) * 22, hex = ['#ff7ad0', '#6fe0ff', '#b48aff'][i % 3]; g.fillStyle = hex; g.beginPath(); g.moveTo(x, y - h); g.lineTo(x + 10, y - h * 0.4); g.lineTo(x + 7, y + 8); g.lineTo(x - 7, y + 8); g.lineTo(x - 10, y - h * 0.4); g.closePath(); g.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(x, y - h); c.lineTo(x, y + 8); c.lineTo(x - 7, y + 8); c.lineTo(x - 10, y - h * 0.4); c.fill() }
+      art.frame(g, OX, OY, B, B, '#7a5ae0', '#1a0d48', 9)
+      art.bar(g, OX - 6, 20, B + 12, 28, time / 60, time > 10 ? '#3fe0a0' : '#ff5a5a', 'Time')
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const px = OX + x * S, py = OY + y * S, on = level.mirrors.has(id(x, y)); c.fillStyle = art.down(c, py, py + S, ...(on ? ['#5a8af0', '#3a4fc0'] : ['#3a2a88', '#2a1c6a'])); c.beginPath(); c.roundRect(px + 2, py + 2, S - 4, S - 4, 11); c.fill(); c.strokeStyle = on ? 'rgba(200,235,255,.8)' : 'rgba(255,255,255,.1)'; c.lineWidth = 2; c.stroke() }
+      const beam = trace(level), pts = beam.points.map(at)
       const [gx, gy] = at([level.gem % N, Math.floor(level.gem / N)])
-      g.fillStyle = beam.hit ? '#fff' : '#b79cff'
-      g.beginPath(); g.moveTo(gx, gy - 26); g.lineTo(gx + 21, gy); g.lineTo(gx, gy + 26); g.lineTo(gx - 21, gy); g.fill()
-      g.fillStyle = '#ff7a6b'; g.beginPath(); g.roundRect(8, OY + level.row * S + 18, 40, 36, 8); g.fill()
-      if (keys) { g.strokeStyle = '#ff7a6b'; g.lineWidth = 4; g.strokeRect(OX + cursor[0] * S + 3, OY + cursor[1] * S + 3, S - 6, S - 6) }
+      for (const [cell, m] of level.mirrors) { const [x, y] = at([cell % N, Math.floor(cell / N)]), k = m === 1 ? 1 : -1; c.lineCap = 'round'; for (const [w, hex] of [[15, '#24105a'], [11, '#ffc23d'], [6, '#e8fbff']]) { c.strokeStyle = hex; c.lineWidth = w; c.beginPath(); c.moveTo(x - 22, y + 22 * k); c.lineTo(x + 22, y - 22 * k); c.stroke() } }
+      c.lineJoin = c.lineCap = 'round'; for (const [w, hex] of [[30, 'rgba(255,190,60,.16)'], [17, 'rgba(255,200,70,.35)'], [8, '#ffd23d'], [3.5, '#fffbe0']]) { c.strokeStyle = hex; c.lineWidth = w; c.beginPath(); pts.forEach((p) => c.lineTo(...p)); c.stroke() }
+      for (const p of pts) if (p[0] > OX && p[0] < OX + B && level.mirrors.has(id(Math.round((p[0] - OX) / S - 0.5), Math.round((p[1] - OY) / S - 0.5)))) art.glow(g, ...p, 30, '#fff6c0', 0.7)
+      art.glow(g, gx, gy, 62 + Math.sin(t * 3) * 6, beam.hit ? '#fff6b0' : '#ff7ae0', 0.75)
+      const face = (hex, ...q) => { c.fillStyle = hex; c.beginPath(); q.forEach(([a, b]) => c.lineTo(gx + a, gy + b)); c.fill() }
+      const A = [-26, -8], D = [26, -8], E = [0, 28], F = [-14, -23], G = [14, -23], I = [-10, -8], J = [10, -8]
+      const hue = beam.hit ? ['#ffffff', '#fff3b0', '#ffe27a', '#ffc94a'] : ['#ffd8f8', '#ff9aec', '#e85fd8', '#b83ac0']
+      face(hue[1], A, F, I); face(hue[0], F, G, J, I); face(hue[2], G, D, J); face(hue[1], A, I, E); face(hue[2], I, J, E); face(hue[3], J, D, E)
+      const ly = OY + (level.row + 0.5) * S; g.fillStyle = '#ff5a6e'; g.beginPath(); g.roundRect(4, ly - 23, 46, 46, 13); g.fill(); g.fillStyle = '#ffe27a'; g.beginPath(); g.roundRect(42, ly - 13, 13, 26, 5); g.fill(); art.eyes(g, 25, ly - 2, 8, 6, 0.8, 0)
+      if (keys) art.pick(g, OX + cursor[0] * S, OY + cursor[1] * S, S)
     },
     down(px, py) {
       keys = false
