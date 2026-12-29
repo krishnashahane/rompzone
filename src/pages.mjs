@@ -26,7 +26,7 @@ export const pages = [
     body: `<p>Last updated: 27 December 2026</p>
 <p>rompzone has no accounts, and we do not ask for your name, email address or any other personal details.</p>
 <h2>What stays on your device</h2>
-<p>Your browser keeps your best scores, your sound setting and the games you played recently. This uses local storage, not cookies, and it is never sent to us. You can delete it here, or by clearing this site's data in your browser.</p>
+<p>Your browser keeps your best scores, your progress in Honey Works, your sound setting and the games you played recently. This uses local storage, not cookies, and it is never sent to us. You can delete it here, or by clearing this site's data in your browser.</p>
 <p><button type="button" class="button" id="forget">Delete my saved data</button> <span id="forget-done" role="status"></span></p>
 <h2>Hosting</h2>
 <p>The site is hosted by Vercel. Like any web host, it receives technical details with each request, such as your IP address, browser type and the page you asked for. It uses them to deliver the site and keep it secure. See <a href="https://vercel.com/legal/privacy-policy">Vercel's privacy policy</a>.</p>
