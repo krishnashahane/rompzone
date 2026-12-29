@@ -5,12 +5,20 @@ const slug = stage.dataset.game
 const canvas = $('board')
 const ctx = canvas.getContext('2d')
 const SIZE = 600
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const [{ lit, effects }, { makeArt }] = await Promise.all([import(`./lit.js?v=${stage.dataset.version}`), import(`./art.js?v=${stage.dataset.version}`)])
+const pen = lit(ctx, SIZE)
+const fx = effects(calm)
+const art = makeArt(calm)
+const medals = JSON.parse(stage.dataset.medals)
+const MEDAL = ['bronze', 'silver', 'gold']
 
 const store = {
   get(key) { try { return localStorage.getItem('rompzone:' + key) } catch { return null } },
   set(key, value) { try { localStorage.setItem('rompzone:' + key, value) } catch { /* storage is off */ } },
 }
 
+const how = $('overlay-text').textContent
 let state = 'loading'
 let score = 0
 let bestKey = 'best:' + slug
@@ -23,9 +31,19 @@ let game
 const api = {
   W: SIZE,
   H: SIZE,
-  calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  calm,
+  fx,
+  art,
   rnd: (a, b) => a + Math.random() * (b - a),
-  score(value) { score = Math.floor(value); $('score').textContent = score },
+  score(value) {
+    const before = score
+    score = Math.floor(value)
+    if (score === before) return
+    $('score').textContent = score
+    if (state !== 'playing' || !game.at || score - before < (game.step ?? 1)) return
+    const [x, y] = game.at()
+    fx.burst(x, y); fx.pop('+' + (score - before), x, y - 26)
+  },
   say(text) { $('status').textContent = text },
   beep(freq, length = 0.12, type = 'sine') {
     if (muted || !audio) return
@@ -45,12 +63,19 @@ const api = {
   end(message) {
     if (state !== 'playing') return
     state = 'over'
+    $('hint').hidden = true
     const record = keepBest()
     api.beep(150, 0.35, 'triangle')
-    show(record ? 'New best: ' + score : 'Score: ' + score, message, 'Play again')
+    fx.shake(16)
+    const won = medals.filter((m) => score >= m).length
+    const next = won < 3 ? ` ${MEDAL[won][0].toUpperCase() + MEDAL[won].slice(1)} at ${medals[won].toLocaleString('en')}.` : ''
+    $('medal').className = 'medal ' + (MEDAL[won - 1] ?? '')
+    show(record ? 'New best: ' + score : 'Score: ' + score, message + (won ? ` You earned ${MEDAL[won - 1]}!` : '') + next, 'Play again')
     // A short pause stops a last-moment tap from restarting the game.
     $('play').disabled = true
-    setTimeout(() => { $('play').disabled = false; $('play').focus({ preventScroll: true }) }, 500)
+    setTimeout(() => { $('play').disabled = false; $('play').focus({ preventScroll: true }) }, 350)
+    last = performance.now()
+    requestAnimationFrame(settle)
   },
 }
 
@@ -69,31 +94,54 @@ function show(title, message, button) {
   $('overlay').hidden = false
   $('pause').disabled = state !== 'playing'
   $('share').hidden = state !== 'over'
+  $('medal').hidden = state !== 'over'
   $('share').textContent = 'Share score'
   stage.classList.remove('is-playing')
   api.say(title + '. ' + message)
 }
 
+// Slow phones get a softer picture instead of a slower game.
+let sharp = 2
+let pace = 1 / 60
 function resize() {
-  const ratio = Math.min(devicePixelRatio || 1, 2)
+  const ratio = Math.min(devicePixelRatio || 1, sharp)
   canvas.width = canvas.height = SIZE * ratio
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+  pen.scale1(ratio)
   if (game) draw()
 }
 
 function draw() {
   ctx.save()
-  ctx.fillStyle = '#0f2438'
-  ctx.fillRect(0, 0, SIZE, SIZE)
-  game.draw(ctx)
+  ctx.translate(...fx.offset())
+  pen.fillStyle = game.sky ?? '#1a2350'
+  pen.fillRect(0, 0, SIZE, SIZE)
+  pen.save()
+  game.draw(pen)
+  pen.restore()
   ctx.restore()
+  ctx.save()
+  fx.draw(ctx, SIZE)
+  ctx.restore()
+}
+
+// Let the last sparks and shake play out behind the result.
+function settle(now) {
+  if (state !== 'over') return
+  fx.update(Math.min((now - last) / 1000, 1 / 30))
+  last = now
+  draw()
+  if (fx.busy()) requestAnimationFrame(settle)
 }
 
 function frame(now) {
   if (state !== 'playing') return
   const dt = Math.min((now - last) / 1000, 1 / 30)
   last = now
+  pace += (dt - pace) * 0.08
+  if (pace > 1 / 48 && sharp > 0.75) { sharp = Math.min(sharp, devicePixelRatio || 1) * 0.7; pace = 1 / 60; pen.plain = sharp < 1.3; resize() }
   game.update?.(dt)
+  fx.update(dt)
   draw()
   requestAnimationFrame(frame)
 }
@@ -105,7 +153,13 @@ function play() {
     audio ??= new AudioContext()
     audio.resume()
   } catch { /* the game works without sound */ }
-  if (!resume) { api.score(0); game.start() }
+  if (!resume) { fx.clear(); api.score(0); game.start() }
+  if (!store.get('seen:' + slug)) {
+    store.set('seen:' + slug, '1')
+    $('hint').textContent = how
+    $('hint').hidden = false
+    setTimeout(() => { $('hint').hidden = true }, 5000)
+  }
   state = 'playing'
   $('overlay').hidden = true
   $('pause').disabled = false
@@ -194,6 +248,14 @@ try {
   state = 'ready'
   $('play').disabled = false
   resize()
+  document.fonts?.load('700 20px Fredoka').then(() => { if (state === 'ready') draw() })
+  // Arriving from a game card already was the tap to play.
+  let tapped = null
+  try { tapped = sessionStorage.getItem('rompzone:go'); sessionStorage.removeItem('rompzone:go') } catch { /* storage is off */ }
+  if (tapped === slug && !document.hidden) {
+    $('play').textContent = 'Ready...'
+    setTimeout(() => { if (state === 'ready') play() }, 1100)
+  }
 } catch (error) {
   console.error(error)
   $('overlay-text').textContent = 'The game could not load. Check your connection and refresh the page.'
