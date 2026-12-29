@@ -12,7 +12,7 @@ export function lean(cups) {
   return worst
 }
 
-export default function teacupTower({ W, H, score, end, beep, say }) {
+export default function teacupTower({ art, fx, W, H, score, end, beep, say }) {
   let cups, points, time, falling, camera, over, note, noteTime
 
   const top = () => 540 - cups.length * TALL
@@ -27,6 +27,7 @@ export default function teacupTower({ W, H, score, end, beep, say }) {
   }
 
   return {
+    at: () => [cups.at(-1), 540 - cups.length * TALL - camera],
     start() { cups = [300]; points = 0; time = 0; falling = null; camera = 0; over = null; note = ''; noteTime = 0 },
     update(dt) {
       time += dt; noteTime -= dt
@@ -42,25 +43,28 @@ export default function teacupTower({ W, H, score, end, beep, say }) {
       falling = null
       points += neat ? 2 : 1; score(points)
       if (neat) { note = 'Perfect! +2'; noteTime = 0.9; say(note) }
+      fx.puff(cups.at(-1), 540 - (cups.length - 1) * TALL - camera, '#ffffff', 6)
       beep(neat ? 880 : 420, 0.14)
       const l = lean(cups)
       if (Math.abs(l) > 1) { over = { t: 0, why: 'The tower tipped over. Lean back the other way to balance it.', dir: Math.sign(l) }; beep(130, 0.5, 'sawtooth') }
     },
     draw(g) {
-      g.fillStyle = '#7a4d68'; g.fillRect(0, 0, W, H)
-      g.fillStyle = '#8a5b77'; for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) { g.beginPath(); g.arc(x * 110 + (y % 2) * 55, (((y * 90 - camera * 0.4) % 720) + 720) % 720 - 40, 13, 0, 7); g.fill() }
-      g.save(); g.translate(0, -camera)
-      g.fillStyle = '#e2b47c'; g.fillRect(0, 540, W, 80); g.fillStyle = '#a86a3d'; g.fillRect(0, 540, W, 10)
-      cups.forEach((x, i) => { g.save(); if (over && i) { const k = over.lone === undefined ? over.t : 0; g.translate(over.dir * k * k * i * 60, k * k * 300); g.rotate(over.dir * k * 0.5) } cup(g, x, 540 - (i + 1) * TALL, i); g.restore() })
+      const c = g.raw
+      art.sky(g, '#ff9fb8', '#e87aa8', '#a855a0')
+      c.fillStyle = 'rgba(255,255,255,.13)'; for (let i = 0; i < 9; i++) c.fillRect(i * 80 - 20, -20, 36, 640)
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 9; x++) { const px = x * 80 - 42 + 80 * 0.5, py = art.mod(y * 90 + (x % 2) * 45 - camera * 0.4, 720) - 50; c.fillStyle = 'rgba(255,255,255,.3)'; for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(px + Math.cos(k * 1.257) * 6, py + Math.sin(k * 1.257) * 6, 4.5, 0, 7); c.fill() } c.fillStyle = 'rgba(255,225,130,.6)'; c.beginPath(); c.arc(px, py, 3.5, 0, 7); c.fill() }
+      art.glow(g, 300, 200, 330, '#fff0c0', 0.5)
+      c.save(); c.translate(0, -camera)
+      c.save(); c.translate(430, 170); g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(-10, -10, 150, 190, 14); g.fill(); c.fillStyle = art.down(c, 0, 170, '#5fc0ff', '#d8f4ff'); c.fillRect(0, 0, 130, 170); art.cloud(g, 62 + Math.sin(art.T() * 0.3) * 14, 60, 0.6); c.fillStyle = '#8fdc70'; c.beginPath(); c.ellipse(65, 175, 95, 42, 0, Math.PI, 0); c.fill(); c.fillStyle = '#ffffff'; c.fillRect(61, 0, 8, 170); c.fillRect(0, 82, 130, 8); c.restore()
+      g.fillStyle = '#c9803f'; g.beginPath(); g.roundRect(-20, 536, 640, 90, 8); g.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-20, 538); c.lineTo(620, 538); c.lineTo(620, 556); for (let x = 620; x > -20; x -= 40) c.quadraticCurveTo(x - 20, 582, x - 40, 556); c.fill(); c.fillStyle = 'rgba(232,80,130,.5)'; for (let x = 0; x < 620; x += 40) { c.beginPath(); c.arc(x, 555, 5, 0, 7); c.fill() }
+      cups.forEach((x, i) => { g.save(); if (over && i) { const k = over.lone === undefined ? over.t : 0; g.translate(over.dir * k * k * i * 60, k * k * 300); g.rotate(over.dir * k * 0.5) } cup(g, x, 540 - (i + 1) * TALL, i); if (i === cups.length - 1) art.eyes(g, x, 540 - (i + 1) * TALL + 17, 11, 7, 0, -1); g.restore() })
       if (over?.lone !== undefined) cup(g, over.lone + over.dir * over.t * 60, 540 - cups.length * TALL + over.t * over.t * 900, cups.length)
       if (falling) cup(g, falling.x, falling.y, cups.length)
-      g.restore()
-      if (!falling && !over) { const x = hook(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 82); g.stroke(); cup(g, x, 90, cups.length) }
+      c.restore()
+      if (!falling && !over) { const x = hook(); c.strokeStyle = '#7a3a7c'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, -10); c.lineTo(x, 66); c.stroke(); g.fillStyle = '#ffc23d'; g.beginPath(); g.roundRect(x - 42, 64, 84, 15, 7); g.fill(); cup(g, x, 90, cups.length); art.eyes(g, x, 107, 11, 7, 0, 1) }
       const l = Math.max(-1, Math.min(1, lean(cups)))
-      g.fillStyle = '#17324d'; g.beginPath(); g.roundRect(200, 566, 200, 18, 9); g.fill()
-      g.fillStyle = Math.abs(l) > 0.65 ? '#ff7a6b' : '#7be0b5'; g.beginPath(); g.arc(300 + l * 90, 575, 12, 0, 7); g.fill()
-      g.textAlign = 'center'; g.fillStyle = '#17324d'; g.font = '600 15px system-ui'; g.fillText('Balance', 160, 580)
-      if (noteTime > 0) { g.fillStyle = '#fff'; g.font = '800 32px system-ui'; g.fillText(note, 300, 210) }
+      art.text(g, 'Balance', 178, 592, 19, 'right'); c.fillStyle = 'rgba(58,30,110,.75)'; c.beginPath(); c.roundRect(192, 573, 216, 24, 12); c.fill(); c.fillStyle = 'rgba(110,255,170,.5)'; c.fillRect(270, 578, 60, 14); g.fillStyle = Math.abs(l) > 0.65 ? '#ff4f5e' : '#3fe08a'; g.beginPath(); g.arc(300 + l * 94, 585, 14, 0, 7); g.fill()
+      if (noteTime > 0) art.text(g, note, 300, 210, 42, 'center', '#ffe27a')
     },
     down: drop,
     key(k, isDown) { if (isDown && (k === ' ' || k === 'arrowdown')) drop() },
