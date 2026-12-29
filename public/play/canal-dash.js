@@ -9,7 +9,7 @@ export function makeRow(hard, random = Math.random) {
 }
 
 export default function canalDash({ art, fx, W, H, calm, score, end, beep }) {
-  let lane, x, hop, duck, items, gap, distance, stars, speed, press
+  let lane, x, hop, duck, items, gap, distance, bonus, streak, speed, press, shield, magnet, note, noteTime
   const place = (l, z) => { const s = 1 / (1 + z * 0.06); return [W / 2 + (l - 1) * 165 * s, 170 + 330 * s, s] }
 
   function act(dir) {
@@ -19,12 +19,28 @@ export default function canalDash({ art, fx, W, H, calm, score, end, beep }) {
     if (dir === 'down') { duck = 0.68; hop = 0; beep(260, 0.1) }
   }
 
+  function tell(text) { note = text; noteTime = 1.2 }
+  // A bubble takes one crash for you.
+  function crash(it, why) {
+    if (!shield) return end(why)
+    shield = false; it.z = -99; fx.shake(14); beep(200, 0.3, 'triangle'); tell('Bubble popped!')
+  }
+  function hud(g) {
+    if (shield) art.prize(g, 40, 40, 22, 'shield')
+    if (magnet > 0) { art.prize(g, 40, shield ? 96 : 40, 22, 'magnet'); art.bar(g, 70, shield ? 87 : 31, 90, 18, magnet / 8, '#ff5a6e') }
+    if (streak >= 5) art.text(g, `Streak ${streak}: +${5 + Math.min(5, Math.floor(streak / 5))} each`, W - 18, 40, 22, 'right', '#ffe27a')
+    if (noteTime > 0) art.text(g, note, W / 2, 130, 40, 'center', '#ffe27a')
+  }
+
   return {
+    state: () => ({ x, lane, hop, duck, items, distance, shield, magnet }),
+    hud,
     at: () => [place(x, 0)[0], 440],
     step: 4,
-    start() { lane = 1; x = 1; hop = 0; duck = 0; items = []; gap = 35; distance = 0; stars = 0; speed = 30; press = null },
+    start() { lane = 1; x = 1; hop = 0; duck = 0; items = []; gap = 35; distance = 0; bonus = 0; streak = 0; shield = false; magnet = 0; note = ''; noteTime = 0; speed = 30; press = null },
     update(dt) {
       speed = Math.min(68, speed + dt * 0.55)
+      magnet = Math.max(0, magnet - dt); noteTime -= dt
       distance += speed * dt
       hop = Math.max(0, hop - dt); duck = Math.max(0, duck - dt)
       x += (lane - x) * Math.min(1, dt * 14)
@@ -33,19 +49,25 @@ export default function canalDash({ art, fx, W, H, calm, score, end, beep }) {
         const row = makeRow(Math.min(1, distance / 2500))
         row.forEach((kind, l) => { if (kind) items.push({ kind, l, z: 100 }) })
         const free = row.indexOf(null)
-        if (free >= 0) items.push({ kind: 'star', l: free, z: 100 })
+        if (free >= 0) {
+          if (distance > 250 && Math.random() < 0.14) items.push({ kind: Math.random() < 0.5 ? 'shield' : 'magnet', l: free, z: 100 })
+          else for (let i = 0; i < (Math.random() < 0.35 ? 3 : 1); i++) items.push({ kind: 'star', l: free, z: 100 + i * 7 })
+        }
         gap = speed * 0.95
       }
       for (const it of items) {
         const before = it.z
         it.z -= speed * dt
-        if (before <= 0 || it.z > 0 || it.l !== lane) continue
-        if (it.kind === 'star') { stars++; it.z = -99; beep(900, 0.1) } else if (it.kind === 'rock') return end('You hit a rock. Rocks can only be steered around.')
-        else if (it.kind === 'log' && hop <= 0) return end('You hit a log. Jump over the next one.')
-        else if (it.kind === 'branch' && duck <= 0) return end('You hit a branch. Duck under the next one.')
+        if (before <= 0 || it.z > 0) continue
+        if (it.kind === 'star' && (it.l === lane || magnet > 0)) { bonus += 5 + Math.min(5, Math.floor(streak / 5)); streak++; it.z = -99; beep(800 + Math.min(10, streak) * 40, 0.1); continue }
+        if (it.kind === 'star') { streak = 0; continue }
+        if (it.l !== lane) continue
+        if (it.kind === 'shield') { shield = true; it.z = -99; tell('Bubble!'); beep(620, 0.25) } else if (it.kind === 'magnet') { magnet = 8; it.z = -99; tell('Magnet!'); beep(620, 0.25) } else if (it.kind === 'rock') crash(it, 'You hit a rock. Rocks can only be steered around.')
+        else if (it.kind === 'log' && hop <= 0) crash(it, 'You hit a log. Jump over the next one.')
+        else if (it.kind === 'branch' && duck <= 0) crash(it, 'You hit a branch. Duck under the next one.')
       }
       items = items.filter((it) => it.z > -7)
-      score(distance / 10 + stars * 5)
+      score(distance / 10 + bonus)
     },
     draw(g) {
       const c = g.raw, run = calm ? 0 : distance
@@ -67,6 +89,7 @@ export default function canalDash({ art, fx, W, H, calm, score, end, beep }) {
         if (it.kind === 'log') { art.shadow(g, ix, y + 6 * s, 80 * s, 9 * s); g.fillStyle = '#a8623a'; g.beginPath(); g.roundRect(ix - 74 * s, y - 34 * s, 148 * s, 40 * s, 20 * s); g.fill(); g.fillStyle = '#f2c592'; g.beginPath(); g.arc(ix + 57 * s, y - 14 * s, 17 * s, 0, 7); g.fill(); c.strokeStyle = '#b77a4a'; c.lineWidth = 2.5 * s; c.beginPath(); c.arc(ix + 57 * s, y - 14 * s, 9 * s, 0, 7); c.stroke(); c.fillStyle = '#7bd06a'; c.beginPath(); c.ellipse(ix - 28 * s, y - 33 * s, 24 * s, 6 * s, 0, 0, 7); c.fill() }
         if (it.kind === 'rock') { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(ix, y + 5 * s, 82 * s, 13 * s, 0, 0, 7); c.fill(); g.fillStyle = '#8290b8'; g.beginPath(); g.moveTo(ix - 68 * s, y + 6 * s); g.lineTo(ix - 46 * s, y - 72 * s); g.lineTo(ix - 6 * s, y - 116 * s); g.lineTo(ix + 40 * s, y - 88 * s); g.lineTo(ix + 68 * s, y + 6 * s); g.closePath(); g.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.moveTo(ix - 46 * s, y - 72 * s); c.lineTo(ix - 6 * s, y - 116 * s); c.lineTo(ix - 10 * s, y - 40 * s); c.lineTo(ix - 40 * s, y - 10 * s); c.fill() }
         if (it.kind === 'branch') { for (const k of [-73, 73]) { g.fillStyle = '#8a5434'; g.beginPath(); g.roundRect(ix + (k - 8) * s, y - 158 * s, 16 * s, 164 * s, 6 * s); g.fill() } g.fillStyle = '#ff5a5a'; g.beginPath(); g.roundRect(ix - 84 * s, y - 156 * s, 168 * s, 70 * s, 12 * s); g.fill(); c.fillStyle = 'rgba(255,255,255,.92)'; for (const k of [-52, 0, 52]) { c.beginPath(); c.moveTo(ix + (k - 4) * s, y - 154 * s); c.lineTo(ix + (k + 20) * s, y - 154 * s); c.lineTo(ix + (k + 2) * s, y - 88 * s); c.lineTo(ix + (k - 22) * s, y - 88 * s); c.fill() } }
+        if (it.kind === 'shield' || it.kind === 'magnet') art.prize(g, ix, y - 38 * s, 30 * s, it.kind)
         if (it.kind === 'star') { const w = Math.abs(Math.cos(art.T() * 4 + it.l)); art.glow(g, ix, y - 38 * s, 54 * s, '#ffe27a', 0.6); g.fillStyle = '#ffc93d'; g.beginPath(); g.ellipse(ix, y - 38 * s, (8 + 17 * w) * s, 25 * s, 0, 0, 7); g.fill() }
       }
       const order = [...items].sort((a, b) => b.z - a.z)
@@ -87,6 +110,7 @@ export default function canalDash({ art, fx, W, H, calm, score, end, beep }) {
       g.fillStyle = '#ff5a5a'; g.beginPath(); g.arc(0, -85 + low, 22, Math.PI * 0.95, Math.PI * 2.05); g.closePath(); g.fill(); c.fillStyle = '#ffffff'; c.fillRect(-4, -106 + low, 8, 22)
       c.restore()
       order.filter((it) => it.z <= 0).forEach(drawItem)
+      hud(g)
     },
     down(px, py) { press = [px, py] },
     move(px, py) {
