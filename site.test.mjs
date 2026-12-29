@@ -13,6 +13,14 @@ import * as honey from './public/play/honey-works.js'
 import * as eel from './public/play/ribbon-eel.js'
 import { nextLedge } from './public/play/spring-goat.js'
 import { dailyLevels } from './public/play/daily-paths.js'
+import * as curl from './public/play/puddle-curl.js'
+import * as cups from './public/play/teacup-tower.js'
+import * as pipes from './public/play/garden-flow.js'
+import * as sums from './public/play/sum-trail.js'
+import * as buttons from './public/play/button-box.js'
+import * as yard from './public/play/switch-yard.js'
+import * as quilt from './public/play/quilt-fit.js'
+import { nextGate } from './public/play/snow-courier.js'
 import { games } from './src/games.mjs'
 
 execFileSync('node', ['build.mjs'])
@@ -89,6 +97,42 @@ test('honey saves are checked, prices rise, and eel loops hold what is inside', 
   const square = [[0, 0], [10, 0], [10, 10], [0, 10]]
   assert.ok(eel.inLoop([5, 5], square) && !eel.inLoop([15, 5], square))
   assert.ok(eel.cross([0, 0], [10, 10], [0, 10], [10, 0]) && !eel.cross([0, 0], [1, 1], [5, 0], [5, 9]))
+})
+
+test('gardens can be solved and targets can be made', () => {
+  for (let i = 0; i < 200; i++) {
+    const n = 4 + (i % 4), level = pipes.makeLevel(n)
+    assert.ok(pipes.flow(level).size < n * n)
+    assert.equal(pipes.flow({ ...level, pipes: level.answer }).size, n * n)
+    const grid = Array.from({ length: 25 }, () => 1 + Math.floor(Math.random() * 9)), { target, trail } = sums.pickTarget(grid, 2 + (i % 5))
+    assert.equal(trail.reduce((s, c) => s + grid[c], 0), target)
+    trail.slice(1).forEach((c, k) => assert.ok(sums.touching(c, trail[k])))
+  }
+})
+
+test('curling, cups, buttons, gates, trains and quilts follow their rules', () => {
+  const at = (side, d) => ({ side, x: curl.HOUSE[0] + d, y: curl.HOUSE[1] })
+  assert.deepEqual(curl.count([at(0, 10), at(0, 30), at(1, 50), at(0, 90)]), { side: 0, points: 2 })
+  assert.equal(curl.count([at(1, 200)]).points, 0)
+  assert.equal(cups.lean([300, 300, 300]), 0)
+  assert.ok(cups.lean([300, 335, 370]) > 1)
+  for (const pairs of [6, 8, 10]) { const cards = buttons.deal(pairs); assert.equal(new Set(cards).size, pairs); for (const c of cards) assert.equal(cards.filter((k) => k === c).length, 2) }
+  let gate = { x: 300, y: 0 }
+  for (let i = 0; i < 3000; i++) { const next = nextGate(gate, i); assert.ok(next.x >= 100 && next.x <= 500 && Math.abs(next.x - gate.x) <= 161); gate = next }
+  const ends = new Set()
+  for (let i = 0; i < 8; i++) { const s = [Boolean(i & 1), Boolean(i & 2), Boolean(i & 4)]; ends.add(yard.route(yard.route(0, s), s)) }
+  assert.deepEqual([...ends].sort(), [3, 4, 5, 6])
+  const board = Array(64).fill(0)
+  for (let x = 0; x < 8; x++) board[x] = 1
+  for (let y = 1; y < 8; y++) board[y * 8] = 1
+  assert.equal(quilt.clear(board).lines, 2)
+  assert.ok(board.every((c) => c === 0))
+  const nearly = Array(64).fill(1); nearly[0] = nearly[8] = 0
+  assert.ok(quilt.anyFit(nearly, [[0, 0], [1, 0]]) && !quilt.anyFit(nearly, [[0, 0], [1, 0], [2, 0]]))
+})
+
+test('no ad code is on the site while ads are off', () => {
+  for (const g of games) assert.doesNotMatch(readFileSync(`dist/games/${g.slug}.html`, 'utf8'), /adsbygoogle|class="ad /)
 })
 
 test('every internal link and file exists, and no page has inline code', () => {
