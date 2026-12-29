@@ -1,6 +1,6 @@
 const KEYS = [{ w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] }, { arrowup: [0, -1], arrowdown: [0, 1], arrowleft: [-1, 0], arrowright: [1, 0] }]
 
-export default function bumperBuoys({ W, score, end, beep, say }) {
+export default function bumperBuoys({ art, fx, W, score, end, beep, say }) {
   const CX = W / 2, CY = 330, R = 30
   let buoys, raft, wins, losses, held, aim, fresh, wait, note
   let friend = false
@@ -13,6 +13,7 @@ export default function bumperBuoys({ W, score, end, beep, say }) {
   function toggle() { if (fresh) { friend = !friend; say(friend ? 'Two players' : 'Against the computer') } }
 
   return {
+    at: () => [buoys[1].x, buoys[1].y],
     rawKeys: true,
     start() { wins = 0; losses = 0; held = new Set(); fresh = true; note = ''; round() },
     update(dt) {
@@ -53,7 +54,7 @@ export default function bumperBuoys({ W, score, end, beep, say }) {
         const hit = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny
         const fix = (R * 2 - gap) / 2
         a.x -= nx * fix; a.y -= ny * fix; b.x += nx * fix; b.y += ny * fix
-        if (hit > 0) { const j = hit * 0.95 + 50; a.vx -= j * nx; a.vy -= j * ny; b.vx += j * nx; b.vy += j * ny; beep(180 + Math.min(300, hit), 0.1, 'triangle') }
+        if (hit > 0) { const j = hit * 0.95 + 50; a.vx -= j * nx; a.vy -= j * ny; b.vx += j * nx; b.vy += j * ny; fx.puff((a.x + b.x) / 2, (a.y + b.y) / 2, '#ffffff', 7); fx.shake(hit / 40); beep(180 + Math.min(300, hit), 0.1, 'triangle') }
       }
       const outA = Math.hypot(a.x - CX, a.y - CY) - raft
       const outB = Math.hypot(b.x - CX, b.y - CY) - raft
@@ -68,26 +69,22 @@ export default function bumperBuoys({ W, score, end, beep, say }) {
       }
     },
     draw(g) {
-      g.fillStyle = '#1f6f8b'; g.fillRect(0, 0, W, W)
-      g.strokeStyle = '#ffffff22'; g.lineWidth = 3
-      for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(CX, CY, 250 + i * 45, 0, 7); g.stroke() }
-      g.fillStyle = '#a86a3d'; g.beginPath(); g.arc(CX, CY + 10, raft, 0, 7); g.fill()
-      g.fillStyle = '#e2b47c'; g.beginPath(); g.arc(CX, CY, raft, 0, 7); g.fill()
-      g.strokeStyle = '#a86a3d66'; g.beginPath(); g.arc(CX, CY, 95, 0, 7); g.stroke()
+      const c = g.raw, t = art.T()
+      art.sky(g, '#36c0dc', '#1f8fd0', '#2560b8')
+      for (let i = 0; i < 34; i++) { const x = art.noise(i) * 640 - 20, y = art.noise(i + 40) * 620; c.strokeStyle = `rgba(255,255,255,${0.16 + 0.14 * Math.sin(t * 1.5 + i)})`; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 16, y); c.quadraticCurveTo(x - 8, y - 8 - Math.sin(t + i) * 3, x, y); c.quadraticCurveTo(x + 8, y - 8 - Math.sin(t + i) * 3, x + 16, y); c.stroke() }
+      for (let i = 0; i < 3; i++) { c.strokeStyle = `rgba(255,255,255,${0.34 - i * 0.1})`; c.lineWidth = 6; c.beginPath(); c.arc(CX, CY + 6, raft + 11 + i * 13 + Math.sin(t * 2 - i) * 3, 0, 7); c.stroke() }
+      art.shadow(g, CX, CY + 20, raft + 4, raft + 2, 0.3); g.fillStyle = '#9a5a30'; g.beginPath(); g.arc(CX, CY + 13, raft, 0, 7); g.fill()
+      c.save(); c.beginPath(); c.arc(CX, CY, raft, 0, 7); c.clip(); for (let i = 0; i < 12; i++) { c.fillStyle = art.down(c, CY - raft, CY + raft, i % 2 ? '#ffdc9a' : '#f7cc84', i % 2 ? '#e8a85c' : '#d9974e'); c.fillRect(CX - 240 + i * 40, CY - 240, 39, 480); c.fillStyle = 'rgba(110,50,30,.45)'; c.fillRect(CX - 201 + i * 40, CY - 240, 2, 480) } c.restore()
+      c.strokeStyle = raft < 120 ? '#ff5a5a' : '#fff2d0'; c.lineWidth = 8; c.setLineDash([22, 14]); c.beginPath(); c.arc(CX, CY, Math.max(10, raft - 7), 0, 7); c.stroke(); c.setLineDash([])
+      c.strokeStyle = 'rgba(150,70,40,.4)'; c.lineWidth = 3; c.beginPath(); c.arc(CX, CY, 95, 0, 7); c.stroke()
       buoys.forEach((b, i) => {
-        g.fillStyle = '#00000030'; g.beginPath(); g.arc(b.x + 4, b.y + 6, R, 0, 7); g.fill()
-        g.fillStyle = b.color; g.beginPath(); g.arc(b.x, b.y, R, 0, 7); g.fill()
-        g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.arc(b.x, b.y, R - 9, 0, 7); g.stroke()
-        g.textAlign = 'center'; g.fillStyle = '#17324d'; g.font = '800 20px system-ui'; g.fillText(friend || i === 0 ? i + 1 : 'C', b.x, b.y + 7)
+        const foe = buoys[1 - i], a = Math.atan2(foe.y - b.y, foe.x - b.x), out = Math.hypot(b.x - CX, b.y - CY) > raft
+        art.shadow(g, b.x + 4, b.y + 10, R, R * 0.9); g.fillStyle = b.color; g.beginPath(); g.arc(b.x, b.y, R, 0, 7); g.fill()
+        c.save(); c.translate(b.x, b.y); c.rotate(b.x / 60); c.strokeStyle = '#ffffff'; c.lineWidth = 9; for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(0, 0, R - 6, k * 1.571, k * 1.571 + 0.7); c.stroke() } c.restore()
+        g.fillStyle = art.mix(b.color, '#ffffff', 0.35); g.beginPath(); g.arc(b.x, b.y, R - 11, 0, 7); g.fill(); art.eyes(g, b.x, b.y - 3, 7.5, 6, Math.cos(a), Math.sin(a)); art.smile(g, b.x, b.y + 9, 9, !out)
       })
-      g.font = '800 24px system-ui'; g.textAlign = 'left'; g.fillStyle = '#ffd166'; g.fillText('Yellow ' + wins, 20, 40)
-      g.textAlign = 'right'; g.fillStyle = '#ffd3cd'; g.fillText('Red ' + losses, W - 20, 40)
-      g.textAlign = 'center'; g.font = '600 17px system-ui'; g.fillStyle = '#fff'
-      if (fresh) {
-        g.beginPath(); g.roundRect(CX - 140, 14, 280, 44, 22); g.fill()
-        g.fillStyle = '#17324d'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', CX, 42)
-        g.fillStyle = '#fff'; g.fillText(friend ? 'Yellow: WASD. Red: arrow keys. Move to start.' : 'Drag, or use the arrow keys. Move to start.', CX, 88)
-      } else g.fillText(wait > 0 ? note : friend ? 'First to 5' : 'Lose 3 rounds and it is over', CX, 40)
+      art.text(g, 'Yellow ' + wins, 20, 44, 28, 'left', '#ffd84a'); art.text(g, 'Red ' + losses, W - 20, 44, 28, 'right', '#ff9a8a')
+      if (fresh) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(CX - 142, 12, 284, 46, 23); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 18px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', CX, 41); art.text(g, friend ? 'Yellow: WASD. Red: arrow keys.' : 'Drag to move and bump red off', CX, 90, 21) } else art.text(g, wait > 0 ? note : friend ? 'First to 5' : 'Best of your 3 lives', CX, 42, 21)
     },
     down(x, y) { if (fresh && y < 64) return toggle(); if (!friend) { fresh = false; aim = [x, y] } },
     move(x, y) { if (aim) aim = [x, y] },
