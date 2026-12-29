@@ -1,4 +1,11 @@
 // Every game: text for its page and its medal scores. All of it is original to rompzone.
+// Hand-picked rows on the home page.
+export const lists = {
+  lead: 'canal-dash',
+  picks: ['canal-dash', 'quilt-fit', 'tidy-twister', 'dune-rider', 'pudding-putt', 'ribbon-eel', 'kiln-drop', 'honey-works', 'snow-courier', 'orbit-hop'],
+  newer: ['tidy-twister', 'pudding-putt', 'puffin-pucks', 'pebble-tilt'],
+}
+
 export const games = [
   {
     slug: 'canal-dash', deep: true, name: 'Canal Dash', medals: [60, 150, 300], kind: 'Action', players: '1 player', tags: 'runner endless kayak',
@@ -9,6 +16,66 @@ export const games = [
       'You score for distance, and each golden star adds five points or more: long streaks raise it to ten. Later on you can pick up a bubble, which saves you from one crash, and a magnet, which pulls in every star for eight seconds. There is never a wall of three rocks, so every row can be passed.',
     ],
     tips: ['Look at the row after the next one. The nearest row should already be decided.', 'You can duck straight out of a jump to get back down early.', 'The middle lane gives you two ways out. Go back to it when you can.'],
+  },
+  {
+    slug: 'cabbage-watch', fresh: true, levels: true, name: 'Cabbage Watch', medals: [60, 180, 450], kind: 'Strategy', players: '1 player', tags: 'tower defense defence garden plants waves upgrade',
+    line: 'Plant a garden that fights back and save your cabbages.',
+    controls: [['Tap a plant, then the grass', 'Plant it'], ['Tap a planted one', 'Upgrade or sell it'], ['Arrow keys, then Space', 'Choose a square, plant or upgrade'], ['1, 2, 3, 4', 'Choose a plant'], ['M', 'Start the next wave'], ['L', 'Sell']],
+    about: [
+      'Hungry pests march along the garden path towards your cabbages. Plant helpers on the grass beside it. Pea pots shoot fast, mint slows a whole group, pumpkins hit everything near where they land, and bees find their way through hard shells.',
+      'Every pest you stop pays coins and a point, and each cleared wave pays five points more. Upgrade a plant twice to make it much stronger. Every fifth wave brings a big slug, which costs three cabbages if it gets through. There are three gardens, and waves keep coming until your cabbages are gone.',
+    ],
+    tips: ['Plant at corners, where pests stay in reach for longer.', 'One mint beside two pea pots does more than three pea pots.', 'Blue beetles have shells. Use bees or pumpkins on them.'],
+  },
+  {
+    slug: 'drumbeetle', fresh: true, levels: true, name: 'Drumbeetle', medals: [150, 800, 4000], kind: 'Action', players: '1 player', tags: 'rhythm music runner one button beat drum',
+    line: 'Run on the beat. Every drum you hit plays the tune.',
+    controls: [['Tap on a red drum', 'Hop over the thorns'], ['Hold on a blue drum', 'Fly over the water'], ['Space or Up', 'The same, tap or hold']],
+    about: [
+      'A small beetle runs to a drum and bass beat, and one button does everything. Tap as you reach a red mushroom drum to bounce over the thorns. Hold on a blue one to fly over the water, and let go at the far side.',
+      'Taps right on the beat are worth three points, and near ones are worth one. A long chain multiplies them up to four times. The band speeds up every few bars, and a missed drum costs a heart. A white ring closes in on each drum, so you can also play with the sound off.',
+    ],
+    tips: ['Listen for the kick drum. The mushrooms land with it, or halfway between.', 'Do not tap wildly. A stray tap breaks your chain.', 'Watch the drum under the ring and not the beetle.'],
+  },
+  {
+    slug: 'word-trellis', fresh: true, daily: true, name: 'Word Trellis', medals: [4, 7, 9], kind: 'Puzzle', players: '1 player', tags: 'daily word words letters spelling five letter vocabulary',
+    line: 'Three tangled word grids every day, the same for everyone.',
+    controls: [['Drag a letter up or down', 'Swap it with another in its column'], ['Tap two letters in one column', 'Swap them'], ['Arrow keys, then Space', 'Choose and swap'], ['M', 'Hint, costs a star']],
+    about: [
+      'Each row of the trellis hides a five-letter word, but the letters have slipped up and down their columns. Swap two letters in the same column until every row reads as a word. The blue first letters are always right.',
+      'There are three grids a day, with three, four and five words. Finish one in the fewest swaps for three stars. A few more swaps earn two, and a hint costs one. Everyone gets the same words, and new ones arrive at midnight UTC.',
+    ],
+    tips: ['Start with the row that has the rarest first letter.', 'Look for common endings such as -er, -ch and -st in the last two columns.', 'Work words out in your head before you swap, because every swap counts.'],
+  },
+  {
+    slug: 'past-paws', fresh: true, name: 'Past Paws', medals: [12, 24, 36], kind: 'Puzzle', players: '1 player', tags: 'time loop platformer platform jump fox ghost clone',
+    line: 'Every run you make plays again beside you. Team up with yourself.',
+    controls: [['Buttons on the board', 'Run, jump and start a new run'], ['Left and Right', 'Run'], ['Up or Space', 'Jump'], ['M', 'New run'], ['L', 'Start the room over'], ['1 and 2', 'Previous and next room']],
+    about: [
+      'Guide a little fox to the glowing burrow. Doors and bridges only work while someone stands on the plate of the same colour, and you are alone. So stand there, press New run, and watch your past self do it again while you go on.',
+      'Past selves repeat every step you took, then wait where they stopped. You can even stand on their heads. There are twelve rooms, and each gives up to three stars for using few runs. Your stars are saved on this device.',
+    ],
+    tips: ['A past self can press two plates if you visit both in the same run.', 'The bar at the top shows how long a run can last.', 'Stand close to a high wall before you start a new run, then climb on yourself.'],
+  },
+  {
+    slug: 'marmalade-drift', deep: true, fresh: true, levels: true, name: 'Marmalade Drift', medals: [600, 1100, 1500], kind: 'Driving', players: '1 player', tags: 'drift racing race car cars ghost lap time trial 3d',
+    line: 'Slide a toy car round the breakfast table and race your own ghost.',
+    controls: [['Hold the left or right half', 'Steer'], ['Hold both halves', 'Brake'], ['Left and Right', 'Steer'], ['Down or Space', 'Brake'], ['1, 2, 3', 'Choose a track before the start']],
+    about: [
+      'Your toy car speeds up by itself, so all you do is steer. Hold a turn and the back slides out. The longer you slide, the bigger the boost when you let go. Pats of butter make the road slippery, which is good for long slides and bad for careless ones.',
+      'A run is three laps. You earn points for sliding along the road and for quick laps. Your best lap on each track comes back as a clear blue ghost car to chase. Ghosts are saved on this device, one for each track and difficulty.',
+    ],
+    tips: ['Start turning before the bend, because the car keeps sliding.', 'Let go as the road straightens, so the boost points the right way.', 'The crumbs beyond the kerb are slow. A tidy bend beats a wild one.'],
+  },
+  {
+    slug: 'acorn-storm', fresh: true, levels: true, name: 'Acorn Storm', medals: [60, 250, 650], kind: 'Action', players: '1 player', tags: 'survival survive upgrades waves squirrel three minutes auto shooter',
+    line: 'Outlast three minutes of angry clouds with upgrades you choose.',
+    controls: [['Drag anywhere', 'Run'], ['Arrow keys or WASD', 'Run'], ['Tap a card, or 1, 2, 3', 'Choose an upgrade']],
+    about: [
+      'A storm of grumpy clouds is after a small squirrel. All you do is run, because acorns throw themselves at the nearest cloud. Clouds drop yellow sparks, and enough sparks let you choose one of three random upgrades.',
+      'There are nine upgrades with five levels each, so every run turns out differently. Thunderheads arrive after 55, 110 and 155 seconds. Last three minutes to beat the storm and earn a bonus for each heart you have left.',
+    ],
+    tips: ['Run in wide circles, so the clouds bunch up behind you.', 'Early on, more acorns and faster throws help most.', 'Do not get stuck in a corner of the fence.'],
   },
   {
     slug: 'tidy-twister', deep: true, name: 'Tidy Twister', medals: [1000, 3500, 8000], kind: 'Action', players: '1 player', tags: 'tornado wind grow collect town 3d',
@@ -191,7 +258,7 @@ export const games = [
     tips: ['Open a new square first. If you know its partner, you can finish the pair in the same try.', 'Name the buttons to yourself as you see them.', 'Go row by row and not at random. Places are easier to remember that way.'],
   },
   {
-    slug: 'daily-paths', name: 'Daily Paths', medals: [4, 7, 9], kind: 'Puzzle', players: '1 player', tags: 'daily ice fox logic challenge',
+    slug: 'daily-paths', daily: true, name: 'Daily Paths', medals: [4, 7, 9], kind: 'Puzzle', players: '1 player', tags: 'daily ice fox logic challenge',
     line: 'Three new ice puzzles every day, the same for everyone.',
     controls: [['Swipe or drag', 'Slide that way'], ['Arrow keys or WASD', 'Slide that way'], ['Space', 'Start the board over']],
     about: [
