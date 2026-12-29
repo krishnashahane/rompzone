@@ -21,6 +21,9 @@ import * as buttons from './public/play/button-box.js'
 import * as yard from './public/play/switch-yard.js'
 import * as quilt from './public/play/quilt-fit.js'
 import { nextGate } from './public/play/snow-courier.js'
+import * as putt from './public/play/pudding-putt.js'
+import { makeMaze } from './public/play/pebble-tilt.js'
+import { sizeOf, STEPS, THINGS } from './public/play/tidy-twister.js'
 import { games } from './src/games.mjs'
 
 execFileSync('node', ['build.mjs'])
@@ -130,6 +133,47 @@ test('curling, cups, buttons, gates, trains and quilts follow their rules', () =
   assert.ok(board.every((c) => c === 0))
   const nearly = Array(64).fill(1); nearly[0] = nearly[8] = 0
   assert.ok(quilt.anyFit(nearly, [[0, 0], [1, 0]]) && !quilt.anyFit(nearly, [[0, 0], [1, 0], [2, 0]]))
+})
+
+// Try many shots from every resting place, and return the fewest strokes that reach the cup.
+function fewest(hole, limit) {
+  let spots = [hole.tee]
+  for (let stroke = 1; stroke <= limit; stroke++) {
+    const next = new Map()
+    for (const [x, y] of spots) for (let a = 0; a < 60; a++) for (const v of [180, 300, 420, 560]) {
+      const b = { x, y, vx: Math.cos(a / 60 * 6.2832) * v, vy: Math.sin(a / 60 * 6.2832) * v }
+      for (let i = 0, t = a * 0.13; i < 1600 && Math.hypot(b.vx, b.vy) >= 5; i++) if (putt.roll(b, hole, t += 1 / 240, 1 / 240) === 'in') return stroke
+      assert.ok(b.x > 60 && b.x < 540 && b.y > 50 && b.y < 570, 'the ball left the green')
+      next.set(Math.round(b.x / 60) + ',' + Math.round(b.y / 60), [b.x, b.y])
+    }
+    spots = [...next.values()].sort((p, q) => Math.hypot(p[0] - hole.cup[0], p[1] - hole.cup[1]) - Math.hypot(q[0] - hole.cup[0], q[1] - hole.cup[1])).slice(0, 14)
+  }
+  return Infinity
+}
+test('every golf hole can be finished within par, both ways round', () => {
+  for (const h of putt.HOLES) for (const hole of [h, putt.mirror(h)]) assert.ok(fewest(hole, hole.par) <= hole.par, JSON.stringify(hole))
+})
+
+test('mazes always have a safe way home, and the twister can lift everything', () => {
+  for (let i = 0; i < 400; i++) {
+    const { n, open, goal, holes, stars } = makeMaze(4 + (i % 6)), seen = new Set([0]), todo = [0]
+    for (const c of todo) for (const [bit, step] of [[1, -n], [2, 1], [4, n], [8, -1]]) if (open[c] & bit && !holes.includes(c + step) && !seen.has(c + step)) { seen.add(c + step); todo.push(c + step) }
+    assert.ok(goal !== 0 && !holes.includes(0) && seen.has(goal))
+    for (const s of stars) assert.ok(seen.has(s))
+  }
+  assert.equal(sizeOf(0), 1)
+  assert.equal(sizeOf(STEPS.at(-1)), 6)
+  for (const t of Object.values(THINGS)) assert.ok(t.size >= 1 && t.size <= 6)
+})
+
+test('every 3D game has a 3D view and a flat version to fall back on', () => {
+  const views = readdirSync('public/play/3d').map((f) => f.slice(0, -3)).sort()
+  assert.deepEqual(views, games.filter((g) => g.deep).map((g) => g.slug).sort())
+  for (const s of views) {
+    const rules = readFileSync(`public/play/${s}.js`, 'utf8')
+    for (const part of ['state:', 'hud', 'draw(g)']) assert.ok(rules.includes(part), `${s} has no ${part}`)
+  }
+  assert.ok(existsSync('dist/play/three-LICENSE.txt'))
 })
 
 test('no ad code is on the site while ads are off', () => {
