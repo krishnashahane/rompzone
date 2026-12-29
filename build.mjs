@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { games } from './src/games.mjs'
 import { pages } from './src/pages.mjs'
@@ -19,7 +19,7 @@ const v = hash.digest('hex').slice(0, 10)
 const attr = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 const write = (path, text) => writeFileSync(new URL(path, out), text)
 
-function layout({ title, description, path, body, head = '', script = '', current = '' }) {
+function layout({ title, description, path, body, image = 'home', head = '', script = '', current = '' }) {
   const full = path === '/' ? 'rompzone: free browser games, made here' : `${title} | rompzone`
   const url = SITE + path
   return `<!DOCTYPE html>
@@ -34,15 +34,22 @@ function layout({ title, description, path, body, head = '', script = '', curren
 <meta property="og:description" content="${attr(description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
+<meta property="og:site_name" content="rompzone">
+<meta property="og:image" content="${SITE}/og/${existsSync(new URL(`public/og/${image}.png`, root)) ? image : 'home'}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 ${path === '/404' ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/style.css?v=${v}">
 <script type="module" src="/app.js?v=${v}"></script>
 ${script}${head}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><a class="logo" href="/">rompzone</a><nav aria-label="Main"><a href="/#games">Games</a><a href="/about"${current === 'about' ? ' aria-current="page"' : ''}>About</a></nav></header>
+<header class="top"><a class="logo" href="/">rompzone</a><nav aria-label="Main"><a href="/#games">Games</a><a href="/games/daily-paths"${current === 'daily-paths' ? ' aria-current="page"' : ''}>Daily</a><a href="/about"${current === 'about' ? ' aria-current="page"' : ''}>About</a></nav></header>
 <main id="main">
 ${body}
 </main>
@@ -52,7 +59,7 @@ ${body}
 `
 }
 
-const card = (g) => `<li class="card" data-slug="${g.slug}" data-kind="${g.kind}" data-two="${g.players.includes('2')}" data-find="${attr(`${g.name} ${g.kind} ${g.line}`.toLowerCase())}"><a href="/games/${g.slug}"><img src="/art/${g.slug}.svg?v=${v}" alt="" width="400" height="300" loading="lazy"><h3>${g.name}</h3></a><p>${g.line}</p><p class="meta">${g.kind}, ${g.players}</p></li>`
+const card = (g) => `<li class="card" data-slug="${g.slug}" data-kind="${g.kind}" data-two="${g.players.includes('2')}" data-find="${attr(`${g.name} ${g.kind} ${g.tags} ${g.line}`.toLowerCase())}"><a href="/games/${g.slug}"><img src="/art/${g.slug}.svg?v=${v}" alt="" width="400" height="300" loading="lazy"><h3>${g.name}</h3></a><p>${g.line}</p><p class="meta">${g.kind}, ${g.players}</p></li>`
 const chip = (value, label, on = false) => `<button type="button" class="chip" data-filter="${value}" aria-pressed="${on}">${label}</button>`
 
 for (const g of games) write(`art/${g.slug}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><path d="M0 0h400v300H0z" fill="${g.bg}"/>${g.art}</svg>`)
@@ -75,14 +82,14 @@ for (const [i, g] of games.entries()) {
   const more = [...games.filter((o) => o !== g && o.kind === g.kind), ...games.slice(i + 1), ...games.slice(0, i)].filter((o, n, all) => o.kind && all.indexOf(o) === n).slice(0, 4)
   const data = { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.name, description: g.line, url: `${SITE}/games/${g.slug}`, genre: g.kind, gamePlatform: 'Web browser', isAccessibleForFree: true }
   write(`games/${g.slug}.html`, layout({
-    title: `${g.name}, free ${g.kind.toLowerCase()} game`, path: `/games/${g.slug}`, description: `${g.line} Play ${g.name} free in your browser.`,
+    title: `${g.name}, free ${g.kind.toLowerCase()} game`, path: `/games/${g.slug}`, current: g.slug, image: g.slug, description: `${g.line} Play ${g.name} free in your browser.`,
     head: `<script type="application/ld+json">${JSON.stringify(data)}</script>`,
     script: `<script type="module" src="/play/kit.js?v=${v}"></script>\n`,
     body: `<div class="title"><h1>${g.name}</h1><p>${g.line}</p></div>
-<section class="stage" data-game="${g.slug}" data-version="${v}" aria-label="${g.name} game">
+<section class="stage" data-game="${g.slug}" data-version="${v}" data-name="${g.name}" aria-label="${g.name} game">
 <div class="hud"><p>Score <b id="score">0</b></p><p>Best <b id="best">0</b></p><div class="hud-buttons"><button type="button" id="pause" disabled>Pause</button><button type="button" id="sound">Sound: on</button><button type="button" id="full" hidden>Full screen</button></div></div>
 <div class="screen"><canvas id="board" width="600" height="600" tabindex="0" role="img" aria-label="${g.name} game board"></canvas>
-<div class="overlay" id="overlay"><h2 id="overlay-title">${g.name}</h2><p id="overlay-text">${g.controls[0][0]}: ${g.controls[0][1].toLowerCase()}.</p><button type="button" class="button" id="play" disabled>Play</button><noscript><p>Turn on JavaScript to play.</p></noscript></div></div>
+<div class="overlay" id="overlay"><h2 id="overlay-title">${g.name}</h2><p id="overlay-text">${g.controls[0][0]}: ${g.controls[0][1].toLowerCase()}.</p><button type="button" class="button" id="play" disabled>Play</button><button type="button" class="button quiet" id="share" hidden>Share score</button><noscript><p>Turn on JavaScript to play.</p></noscript></div></div>
 <p class="sr" id="status" role="status"></p></section>
 <div class="guide"><section><h2>How to play</h2>${g.about.map((p) => `<p>${p}</p>`).join('')}</section>
 <section><h2>Controls</h2><dl>${g.controls.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}<div><dt>P</dt><dd>Pause or keep playing</dd></div></dl></section>
