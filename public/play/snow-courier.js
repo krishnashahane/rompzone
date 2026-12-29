@@ -8,7 +8,7 @@ export function nextGate(prev, count, random = Math.random) {
 }
 
 export default function snowCourier({ art, fx, W, H, rnd, score, end, beep, say }) {
-  let sled, gates, trees, hearts, points, run, made, keys, aim, tracks, hurt
+  let sled, gates, trees, hearts, points, run, made, keys, aim, tracks, hurt, ramps, prizes, air, streak, note, noteTime
 
   function grow() {
     const prev = gates.at(-1)
@@ -20,13 +20,26 @@ export default function snowCourier({ art, fx, W, H, rnd, score, end, beep, say 
       const path = prev.x + (gate.x - prev.x) * (y - prev.y) / STEP
       if (Math.abs(x - path) > 85) trees.push({ x, y, r: rnd(15, 22) })
     }
+    const mid = (k) => ({ x: prev.x + (gate.x - prev.x) * k, y: prev.y + STEP * k })
+    if (made > 4 && made % 5 === 0) { ramps.push(mid(0.4)); for (let i = 0; i < 2; i++) trees.push({ x: mid(0.78).x + (i ? 24 : -24), y: prev.y + STEP * 0.78, r: 16 }) } else if (made % 11 === 0) prizes.push({ ...mid(0.5), kind: 'heart' })
+    else if (made > 2 && made % 2) prizes.push({ ...mid(0.5), kind: 'parcel' })
+  }
+
+  const worth = () => 1 + Math.min(3, Math.floor(streak / 5))
+  function tell(text) { note = text; noteTime = 1.1; say(text) }
+  function hud(g) {
+    art.hearts(g, hearts)
+    if (streak >= 5) art.text(g, `${streak} in a row: gates x${worth()}`, W - 18, 40, 22, 'right', '#ffe27a')
+    if (noteTime > 0) art.text(g, note, W / 2, 130, 40, 'center', '#ffe27a')
   }
 
   return {
+    state: () => ({ sled, gates, trees, ramps, prizes, air, tracks, run }),
+    hud,
     at: () => [sled.x, 150],
-    start() { sled = { x: 300, y: 0, vx: 0 }; gates = [{ x: 300, y: 120, w: 150 }]; trees = []; hearts = 3; points = 0; run = 0; made = 0; keys = { left: false, right: false }; aim = null; tracks = []; hurt = 0; while (gates.length < 5) grow() },
+    start() { ramps = []; prizes = []; air = 0; streak = 0; note = ''; noteTime = 0; sled = { x: 300, y: 0, vx: 0 }; gates = [{ x: 300, y: 120, w: 150 }]; trees = []; hearts = 3; points = 0; run = 0; made = 0; keys = { left: false, right: false }; aim = null; tracks = []; hurt = 0; while (gates.length < 5) grow() },
     update(dt) {
-      run += dt; hurt = Math.max(0, hurt - dt)
+      run += dt; noteTime -= dt; air = Math.max(0, air - dt); hurt = Math.max(0, hurt - dt)
       const speed = Math.min(480, 225 + run * 3.2)
       let steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0)
       if (!steer && aim !== null) steer = Math.max(-1, Math.min(1, (aim - sled.x) / 55))
@@ -34,16 +47,23 @@ export default function snowCourier({ art, fx, W, H, rnd, score, end, beep, say 
       sled.x = Math.max(18, Math.min(W - 18, sled.x + sled.vx * dt))
       sled.y += speed * dt
       if (Math.abs(sled.vx) > 120) fx.puff(sled.x, 168, '#ffffff', 1); tracks.push([sled.x, sled.y]); if (tracks.length > 60) tracks.shift()
-      for (const t of trees) if (Math.hypot(t.x - sled.x, t.y - sled.y) < t.r + 9) return end('You ran into a tree. Steer early and leave some room.')
+      for (const q of ramps) if (!q.used && sled.y >= q.y) { q.used = true; if (Math.abs(q.x - sled.x) < 40) { air = 0.85; points += 2; score(points); tell('Big air! +2'); beep(700, 0.3) } }
+      prizes = prizes.filter((q) => {
+        if (Math.hypot(q.x - sled.x, q.y - sled.y) > 34 || air > 0.2) return true
+        if (q.kind === 'heart') { hearts = Math.min(3, hearts + 1); tell('Extra heart') } else { points++; score(points) }
+        beep(820, 0.12)
+        return false
+      })
+      if (air <= 0.1) for (const t of trees) if (Math.hypot(t.x - sled.x, t.y - sled.y) < t.r + 9) return end('You ran into a tree. Steer early and leave some room.')
       for (const g of gates) {
         if (g.done || sled.y < g.y) continue
         g.done = true
-        if (Math.abs(sled.x - g.x) < g.w / 2) { g.ok = true; points++; score(points); beep(560 + (points % 8) * 40, 0.12) } else {
-          hearts--; hurt = 0.4; fx.shake(12); beep(150, 0.25); say(`Missed a gate. ${hearts} hearts left.`)
+        if (Math.abs(sled.x - g.x) < g.w / 2) { g.ok = true; points += worth(); streak++; score(points); if (streak % 5 === 0 && streak <= 15) tell(`Gates now x${worth()}`); beep(560 + (points % 8) * 40, 0.12) } else {
+          hearts--; streak = 0; hurt = 0.4; fx.shake(12); beep(150, 0.25); say(`Missed a gate. ${hearts} hearts left.`)
           if (!hearts) return end('Three missed gates. The parcels will be late.')
         }
       }
-      gates = gates.filter((g) => g.y > sled.y - 220); trees = trees.filter((t) => t.y > sled.y - 220)
+      gates = gates.filter((g) => g.y > sled.y - 220); trees = trees.filter((t) => t.y > sled.y - 220); ramps = ramps.filter((q) => q.y > sled.y - 220); prizes = prizes.filter((q) => q.y > sled.y - 220)
       while (gates.length < 5) grow()
     },
     draw(g) {
@@ -66,15 +86,17 @@ export default function snowCourier({ art, fx, W, H, rnd, score, end, beep, say 
         g.fillStyle = '#2f7be0'; g.beginPath(); g.ellipse(0, 11, 17, 14, 0, 0, 7); g.fill(); g.fillStyle = '#ffd3a6'; g.beginPath(); g.arc(0, 15, 11, 0, 7); g.fill(); g.fillStyle = '#22b573'; g.beginPath(); g.arc(0, 10, 12, 0, 7); g.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 4, 5, 0, 7); c.fill()
         c.strokeStyle = '#ff5a8a'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-sled.vx / 40, -18, -sled.vx / 24, -34 + Math.sin(art.T() * 12) * 4); c.stroke(); c.restore()
       }
+      for (const q of ramps) { g.fillStyle = '#5a9aff'; g.beginPath(); g.moveTo(q.x - 34, q.y - 22); g.lineTo(q.x + 34, q.y - 22); g.lineTo(q.x + 28, q.y + 16); g.lineTo(q.x - 28, q.y + 16); g.closePath(); g.fill() }
+      for (const q of prizes) art.prize(g, q.x, q.y, 14, q.kind)
       let put = false
       for (const t of [...trees].sort((a, b) => a.y - b.y)) { if (!put && t.y > sled.y) { sledge(); put = true } art.pine(g, t.x, t.y + 8, t.r / 15, '#2b9a72', true) }
       if (!put) sledge()
       g.translate(0, top)
       if (hurt) { c.fillStyle = `rgba(255,60,80,${hurt * 0.5})`; c.fillRect(-20, -20, 640, 640) }
-      art.hearts(g, hearts)
+      hud(g)
     },
-    down(x) { aim = x },
-    move(x) { aim = x },
+    down(x, y, wx = x) { aim = wx },
+    move(x, y, wx = x) { aim = wx },
     up() { keys.left = keys.right = false },
     key(k, isDown) { if (k === 'arrowleft') { keys.left = isDown; aim = null } if (k === 'arrowright') { keys.right = isDown; aim = null } },
   }
