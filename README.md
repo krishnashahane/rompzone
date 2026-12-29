@@ -11,6 +11,7 @@ The site is static, with no dependencies. You need Node 22 or newer.
 
 1. Add `public/play/<slug>.js`. It exports a function that takes the shared tools from `kit.js` and returns `start`, `draw` and, when needed, `update`, `down`, `move`, `up` and `key`.
 2. Add its text and cover art to `src/games.mjs`.
+3. Add a 1200 by 630 preview picture as `public/og/<slug>.png`. Without one, links show the home page picture.
 
 ## Adding ads later
 
