@@ -122,6 +122,7 @@ test('curling, cups, buttons, gates, trains and quilts follow their rules', () =
   const ends = new Set()
   for (let i = 0; i < 8; i++) { const s = [Boolean(i & 1), Boolean(i & 2), Boolean(i & 4)]; ends.add(yard.route(yard.route(0, s), s)) }
   assert.deepEqual([...ends].sort(), [3, 4, 5, 6])
+  for (const g of games) assert.ok(g.medals.length === 3 && g.medals[0] < g.medals[1] && g.medals[1] < g.medals[2], g.slug)
   const board = Array(64).fill(0)
   for (let x = 0; x < 8; x++) board[x] = 1
   for (let y = 1; y < 8; y++) board[y * 8] = 1
@@ -148,5 +149,14 @@ test('every internal link and file exists, and no page has inline code', () => {
     assert.equal(html.match(/<h1/g).length, 1)
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])
     assert.equal(new Set(ids).size, ids.length, file)
+  }
+})
+
+test('every game has a cover and share pictures exist where pages point', () => {
+  for (const g of games) {
+    assert.ok(existsSync(new URL(`dist/covers/${g.slug}.webp`, import.meta.url)), g.slug)
+    const page = readFileSync(new URL(`dist/games/${g.slug}.html`, import.meta.url), 'utf8')
+    const image = page.match(/og:image" content="https?:\/\/[^/]+(\/[^"]+)"/)[1]
+    assert.ok(existsSync(new URL('dist' + image, import.meta.url)), image)
   }
 })
