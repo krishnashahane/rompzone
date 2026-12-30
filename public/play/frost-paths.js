@@ -54,7 +54,15 @@ export default function frostPaths({ art, W, score, end, beep, say }, daily = nu
     if (at === level.goal) { solved++; stars += Math.max(1, 3 - Math.ceil((moves - level.par) / 2)); score(daily ? stars : solved); won = true; pause = 0.7; beep(760, 0.3) } else if (!daily && moves === 0) { hearts--; pause = 0.7; beep(130, 0.3, 'triangle') }
   }
 
+  function hud(g) {
+    const B = N * S
+    art.text(g, (daily ? 'Slides: ' : 'Slides left: ') + moves, OX - 6, 48, 24, 'left', !daily && moves < 2 ? '#ffb0a0' : '#ffffff'); art.text(g, 'Best route: ' + level.par, W / 2, 48, 24, 'center', '#ffe27a')
+    if (daily) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(OX + B - 122, 20, 122, 44, 22); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 20px system-ui'; g.fillText('Start over', OX + B - 61, 49) } else art.hearts(g, hearts, OX + B - 76, 42)
+  }
+
   return {
+    state: () => ({ level, show, won, pause, N, OX, OY, S }),
+    hud,
     at: () => [OX + (at % N + 0.5) * S, OY + (Math.floor(at / N) + 0.5) * S],
     start() { solved = 0; stars = 0; hearts = 3; press = null; next() },
     update(dt) {
@@ -85,8 +93,7 @@ export default function frostPaths({ art, W, score, end, beep, say }, daily = nu
       for (const s of [-1, 1]) { g.fillStyle = '#ff7a2e'; g.beginPath(); g.moveTo(x + s * 24, y - 6); g.lineTo(x + s * 21, y - 31); g.lineTo(x + s * 4, y - 17); g.closePath(); g.fill(); c.fillStyle = '#5a2a3e'; c.beginPath(); c.moveTo(x + s * 19, y - 14); c.lineTo(x + s * 18, y - 25); c.lineTo(x + s * 10, y - 17); c.fill() }
       g.fillStyle = '#ff7a2e'; g.beginPath(); g.moveTo(x - 25, y - 6); g.quadraticCurveTo(x - 16, y - 20, x, y - 19); g.quadraticCurveTo(x + 16, y - 20, x + 25, y - 6); g.quadraticCurveTo(x + 18, y + 18, x, y + 24); g.quadraticCurveTo(x - 18, y + 18, x - 25, y - 6); g.fill()
       c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x - 24, y - 2); c.quadraticCurveTo(x - 6, y + 2, x, y + 10); c.quadraticCurveTo(x + 6, y + 2, x + 24, y - 2); c.quadraticCurveTo(x + 17, y + 18, x, y + 23); c.quadraticCurveTo(x - 17, y + 18, x - 24, y - 2); c.fill(); art.eyes(g, x, y - 3, 10, 6); c.fillStyle = '#231a4d'; c.beginPath(); c.ellipse(x, y + 16, 5, 4, 0, 0, 7); c.fill()
-      art.text(g, (daily ? 'Slides: ' : 'Slides left: ') + moves, OX - 6, 48, 24, 'left', !daily && moves < 2 ? '#ffb0a0' : '#ffffff'); art.text(g, 'Best route: ' + level.par, W / 2, 48, 24, 'center', '#ffe27a')
-      if (daily) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(OX + B - 122, 20, 122, 44, 22); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 20px system-ui'; g.fillText('Start over', OX + B - 61, 49) } else art.hearts(g, hearts, OX + B - 76, 42)
+      hud(g)
     },
     down(x, y) { if (daily && y < 70) { if (x > 420 && pause <= 0) reset(); return } press = [x, y] },
     move(x, y) {
