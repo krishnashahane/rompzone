@@ -26,7 +26,7 @@ function shape(g, k, x, y, r) {
   g.fillStyle = '#17324d'; for (const s of [-1, 1]) { g.beginPath(); g.arc(x + s * r * 0.17, y + (k === 1 ? 6 : 0), 3.5, 0, 7); g.fill() }
 }
 
-export default function buttonBox({ art, W, score, end, beep, say }) {
+export default function buttonBox({ V, art, W, score, end, beep, say }) {
   let cards, open, found, tries, level, points, wait, cursor, keys, cols, rows, size, ox, oy, hot = 0
 
   function next() {
@@ -58,7 +58,7 @@ export default function buttonBox({ art, W, score, end, beep, say }) {
     draw(g) {
       const c = g.raw
       art.sky(g, '#ffb37a', '#f0776a', '#c24a7c')
-      for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(120,20,80,.07)'; c.fillRect(-20, i * 78 - 10, 640, 78) }
+      for (let i = Math.floor((V.y0 + 10) / 78); i * 78 - 10 < V.y1; i++) { c.fillStyle = i % 2 === 0 ? 'rgba(120,20,80,.07)' : i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(120,20,80,.07)'; c.fillRect(V.x0, i * 78 - 10, V.w, 78) }
       for (const [x, y, hex] of [[40, 566, '#3fc8c0'], [566, 560, '#ffd23d']]) { art.shadow(g, x + 4, y + 26, 30, 8); g.fillStyle = '#fff0d8'; g.beginPath(); g.roundRect(x - 24, y - 28, 48, 10, 4); g.roundRect(x - 24, y + 18, 48, 10, 4); g.fill(); g.fillStyle = hex; g.beginPath(); g.roundRect(x - 18, y - 20, 36, 40, 5); g.fill(); c.strokeStyle = 'rgba(60,20,90,.25)'; c.lineWidth = 2; for (let k = -14; k < 18; k += 6) { c.beginPath(); c.moveTo(x - 18, y + k + 3); c.lineTo(x + 18, y + k - 2); c.stroke() } }
       const rows = Math.ceil(cards.length / cols)
       art.frame(g, ox, oy, cols * size, rows * size, '#d9793f', '#5a2a6e')
