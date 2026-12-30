@@ -18,7 +18,7 @@ export const games = [
     tips: ['Look at the row after the next one. The nearest row should already be decided.', 'You can duck straight out of a jump to get back down early.', 'The middle lane gives you two ways out. Go back to it when you can.'],
   },
   {
-    slug: 'cabbage-watch', fresh: true, levels: true, name: 'Cabbage Watch', medals: [60, 180, 450], kind: 'Strategy', players: '1 player', tags: 'tower defense defence garden plants waves upgrade',
+    slug: 'cabbage-watch', deep: true, fresh: true, levels: true, name: 'Cabbage Watch', medals: [60, 180, 450], kind: 'Strategy', players: '1 player', tags: 'tower defense defence garden plants waves upgrade',
     line: 'Plant a garden that fights back and save your cabbages.',
     controls: [['Tap a plant, then the grass', 'Plant it'], ['Tap a planted one', 'Upgrade or sell it'], ['Arrow keys, then Space', 'Choose a square, plant or upgrade'], ['1, 2, 3, 4', 'Choose a plant'], ['M', 'Start the next wave'], ['L', 'Sell']],
     about: [
@@ -68,7 +68,7 @@ export const games = [
     tips: ['Start turning before the bend, because the car keeps sliding.', 'Let go as the road straightens, so the boost points the right way.', 'The crumbs beyond the kerb are slow. A tidy bend beats a wild one.'],
   },
   {
-    slug: 'acorn-storm', fresh: true, levels: true, name: 'Acorn Storm', medals: [60, 250, 650], kind: 'Action', players: '1 player', tags: 'survival survive upgrades waves squirrel three minutes auto shooter',
+    slug: 'acorn-storm', deep: true, fresh: true, levels: true, name: 'Acorn Storm', medals: [60, 250, 650], kind: 'Action', players: '1 player', tags: 'survival survive upgrades waves squirrel three minutes auto shooter',
     line: 'Outlast three minutes of angry clouds with upgrades you choose.',
     controls: [['Drag anywhere', 'Run'], ['Arrow keys or WASD', 'Run'], ['Tap a card, or 1, 2, 3', 'Choose an upgrade']],
     about: [
@@ -118,7 +118,7 @@ export const games = [
     tips: ['Small tilts are easier to stop than big ones.', 'Let the walls catch the pebble at corners.', 'Look for the flag first, then trace the path back.'],
   },
   {
-    slug: 'dune-rider', name: 'Dune Rider', medals: [100, 300, 700], kind: 'Driving', players: '1 player', tags: 'car hill racing buggy',
+    slug: 'dune-rider', deep: true, name: 'Dune Rider', medals: [100, 300, 700], kind: 'Driving', players: '1 player', tags: 'car hill racing buggy',
     line: 'Drive the dunes, catch some air and land on your wheels.',
     controls: [['Hold the right side', 'Gas'], ['Hold the left side', 'Brake'], ['Right or Up', 'Gas'], ['Left or Down', 'Brake']],
     about: [
@@ -148,7 +148,7 @@ export const games = [
     tips: ['Keep your biggest pot in a corner and build down towards it.', 'The next pot is shown at the top right. Plan two drops at a time.', 'Low pots under high ones are hard to reach, so clear them early.'],
   },
   {
-    slug: 'frog-volley', name: 'Frog Volley', medals: [2, 5, 10], kind: 'Sports', players: '1 or 2 players', tags: 'volleyball ball two player multiplayer jump',
+    slug: 'frog-volley', deep: true, name: 'Frog Volley', medals: [2, 5, 10], kind: 'Sports', players: '1 or 2 players', tags: 'volleyball ball two player multiplayer jump',
     line: 'Two frogs, one net and a ball that must not land.',
     controls: [['Drag', 'Move, against the computer'], ['Drag up high', 'Jump'], ['A, D and W', 'Move and jump, yellow'], ['Arrow keys', 'Move and jump, red with two players'], ['M', 'Change one or two players']],
     about: [
@@ -258,7 +258,7 @@ export const games = [
     tips: ['Open a new square first. If you know its partner, you can finish the pair in the same try.', 'Name the buttons to yourself as you see them.', 'Go row by row and not at random. Places are easier to remember that way.'],
   },
   {
-    slug: 'daily-paths', daily: true, name: 'Daily Paths', medals: [4, 7, 9], kind: 'Puzzle', players: '1 player', tags: 'daily ice fox logic challenge',
+    slug: 'daily-paths', deep: true, daily: true, name: 'Daily Paths', medals: [4, 7, 9], kind: 'Puzzle', players: '1 player', tags: 'daily ice fox logic challenge',
     line: 'Three new ice puzzles every day, the same for everyone.',
     controls: [['Swipe or drag', 'Slide that way'], ['Arrow keys or WASD', 'Slide that way'], ['Space', 'Start the board over']],
     about: [
@@ -278,7 +278,7 @@ export const games = [
     tips: ['Start turning before the bend. The boat needs a moment to follow.', 'Short taps hold a smoother line than long presses.', 'The inside of the lake is shorter, but the sand there costs more than it saves.'],
   },
   {
-    slug: 'hoop-harbour', name: 'Hoop Harbour', medals: [4, 12, 30], kind: 'Sports', players: '1 player', tags: 'basketball ball throw',
+    slug: 'hoop-harbour', deep: true, name: 'Hoop Harbour', medals: [4, 12, 30], kind: 'Sports', players: '1 player', tags: 'basketball ball throw',
     line: 'Pull back, let go and drop the ball through the ring.',
     controls: [['Drag back, then let go', 'Throw'], ['Arrow keys', 'Aim and set power'], ['Space', 'Throw']],
     about: [
@@ -288,7 +288,7 @@ export const games = [
     tips: ['High throws are easier. The ball drops straight down into the ring.', 'The dots only show the start of the throw, so picture the rest of the curve.', 'You can bounce the ball off the sides when the ring is near a wall.'],
   },
   {
-    slug: 'orbit-hop', name: 'Orbit Hop', medals: [6, 15, 35], kind: 'Action', players: '1 player', tags: 'space arcade one button',
+    slug: 'orbit-hop', deep: true, name: 'Orbit Hop', medals: [6, 15, 35], kind: 'Action', players: '1 player', tags: 'space arcade one button',
     line: 'Let go at the right moment and swing to the next planet.',
     controls: [['Tap or click', 'Leave the ring'], ['Space', 'Leave the ring']],
     about: [
@@ -318,7 +318,7 @@ export const games = [
     tips: ['Work backwards. Look at which mirrors share a row or column with the gem.', 'Only mirrors the beam touches matter right now. Leave the rest alone.', 'If the beam leaves the board, the last mirror it touched is a good first flip.'],
   },
   {
-    slug: 'frost-paths', name: 'Frost Paths', medals: [3, 8, 14], kind: 'Puzzle', players: '1 player', tags: 'ice sliding fox logic',
+    slug: 'frost-paths', deep: true, name: 'Frost Paths', medals: [3, 8, 14], kind: 'Puzzle', players: '1 player', tags: 'ice sliding fox logic',
     line: 'Slide the fox across the ice and get it home.',
     controls: [['Swipe or drag', 'Slide that way'], ['Arrow keys or WASD', 'Slide that way']],
     about: [
@@ -328,7 +328,7 @@ export const games = [
     tips: ['Start at the den and ask which squares lead into it. Then find a way to one of those.', 'The edge of the lake is as useful as any rock.', 'The fox stops at the den even when it could slide past, so you only need to cross it.'],
   },
   {
-    slug: 'meadow-duel', name: 'Meadow Duel', medals: [9, 12, 15], kind: 'Brain', players: '1 or 2 players', tags: 'strategy board two player multiplayer',
+    slug: 'meadow-duel', deep: true, name: 'Meadow Duel', medals: [9, 12, 15], kind: 'Brain', players: '1 or 2 players', tags: 'strategy board two player multiplayer',
     line: 'Plant seeds and grow the biggest patch in the meadow.',
     controls: [['Tap or click a square', 'Plant a seed'], ['Arrow keys, then Space', 'Choose and plant'], ['M', 'Change one or two players']],
     about: [
@@ -338,7 +338,7 @@ export const games = [
     tips: ['One big patch beats several small ones, so stay connected.', 'A seed that joins two of your patches is worth more than one that adds a single square.', 'Look at your rival first. Blocking the square between two patches can win the game.'],
   },
   {
-    slug: 'comet-keeper', name: 'Comet Keeper', medals: [15, 40, 80], kind: 'Action', players: '1 player', tags: 'space arcade shield',
+    slug: 'comet-keeper', deep: true, name: 'Comet Keeper', medals: [15, 40, 80], kind: 'Action', players: '1 player', tags: 'space arcade shield',
     line: 'Guard your moon from comets, but let the seeds land.',
     controls: [['Move or drag', 'Aim the shield'], ['Left and Right', 'Turn the shield']],
     about: [
@@ -378,7 +378,7 @@ export const games = [
     tips: ['Buy two or three worker bees before your first better jar.', 'Compare what a row costs with what it makes in a second.', 'The first of a new kind is nearly always worth saving up for.'],
   },
   {
-    slug: 'spring-goat', name: 'Spring Goat', medals: [80, 250, 450], kind: 'Action', players: '1 player', tags: 'jump platform climb endless',
+    slug: 'spring-goat', deep: true, name: 'Spring Goat', medals: [80, 250, 450], kind: 'Action', players: '1 player', tags: 'jump platform climb endless',
     line: 'Bounce up the mountain before the mist gets you.',
     controls: [['Point or drag', 'Move that way'], ['Left and Right', 'Move']],
     about: [
