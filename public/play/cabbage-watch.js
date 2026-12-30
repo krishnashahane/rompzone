@@ -120,7 +120,8 @@ export default function cabbageWatch(api) {
   }
 
   return {
-    state: () => ({ path, way, plants, pests, coins, lives, wave, rest, queue, pick, chosen, points, C, TOP, COLS, ROWS }),
+    hud,
+    state: () => ({ shots, keys, cursor, range: chosen ? power(chosen).range : PLANTS[pick].range, time, path, way, plants, pests, coins, lives, wave, rest, queue, pick, chosen, points, C, TOP, COLS, ROWS }),
     start() {
       const hard = HARD[api.level]
       let m; do m = Math.floor(Math.random() * PATHS.length); while (m === lastMap); lastMap = m
@@ -173,11 +174,11 @@ export default function cabbageWatch(api) {
       for (const s of shots) if (!s.ring) { g.fillStyle = PLANTS[s.kind].hex; g.beginPath(); g.arc(s.x, s.y, [6, 0, 11, 7][s.kind], 0, 7); g.fill(); if (s.kind === 3) { c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(s.x, s.y - 7, 7, 4, Math.sin(s.age * 60) * 0.5, 0, 7); c.fill() } }
       hud(g)
     },
-    down(x, y) {
+    down(x, y, gx = x, gy = y) {
       keys = false
       if (y < TOP) { if (x > 525) { fast = !fast; beep(500, 0.06) } else if (x > 365) call(); return }
       if (y >= 480) { if (chosen) { if (x > 445) sell(); else if (x > 285) upgrade() } else { pick = Math.max(0, Math.min(3, Math.floor((x - 4) / 148))); beep(500, 0.06) } return }
-      tap(cell(x, y))
+      tap(cell(gx, gy))
     },
     key(k, isDown) {
       if (!isDown) return
