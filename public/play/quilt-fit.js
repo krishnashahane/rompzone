@@ -19,7 +19,7 @@ export function clear(board) {
   return { lines, full }
 }
 
-export default function quiltFit({ art, fx, W, score, end, beep, say }) {
+export default function quiltFit({ V, art, fx, W, score, end, beep, say }) {
   const S = 52, OX = 92, OY = 24, TRAY = [150, 300, 450], TY = 520
   let board, pieces, points, drag, pick, cursor, flash, hot = [300, 230]
 
@@ -49,7 +49,7 @@ export default function quiltFit({ art, fx, W, score, end, beep, say }) {
       const c = g.raw, B = N * S
       art.sky(g, '#7fd8d8', '#4aa8c8', '#3a6fb0')
       for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(i * 76 - 14, -20, 32, 480) }
-      c.fillStyle = art.down(c, 446, 610, '#e8a860', '#b8683a'); c.fillRect(-20, 452, 640, 170); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(-20, 452, 640, 4); for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(120,50,30,.16)'; c.fillRect(-20, 484 + i * 34, 640, 3) }
+      c.fillStyle = art.down(c, 446, 610, '#e8a860', '#b8683a'); c.fillRect(V.x0, 452, V.w, 170); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(V.x0, 452, V.w, 4); for (let i = 0; i < 4; i++) { c.fillStyle = 'rgba(120,50,30,.16)'; c.fillRect(V.x0, 484 + i * 34, V.w, 3) }
       for (const [x, hex] of [[42, '#ff6f8a'], [558, '#ffd23d']]) { art.shadow(g, x, 452, 30, 7); g.fillStyle = hex; g.beginPath(); g.arc(x, 424, 27, 0, 7); g.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2.5; for (const q of [-12, 0, 12]) { c.beginPath(); c.ellipse(x, 424 + q * 0.4, 25, 9, 0.5, 0.3, 2.8); c.stroke() } }
       art.frame(g, OX, OY, B, B, '#d98a4a', '#fff0dc', 12)
       for (let i = 0; i < N * N; i++) { const x = OX + (i % N) * S, y = OY + Math.floor(i / N) * S; if (board[i]) patch(g, x, y, S, board[i]); else { c.fillStyle = flash?.cells.has(i) ? '#ffffff' : (i + Math.floor(i / N)) % 2 ? '#f5dcc0' : '#fbe9d2'; c.beginPath(); c.roundRect(x + 2, y + 2, S - 4, S - 4, 8); c.fill(); if (flash?.cells.has(i)) art.glow(g, x + S / 2, y + S / 2, S * 0.7, '#ffe27a', 0.6); else { c.strokeStyle = 'rgba(200,140,100,.35)'; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.strokeRect(x + 8, y + 8, S - 16, S - 16); c.setLineDash([]) } } }
