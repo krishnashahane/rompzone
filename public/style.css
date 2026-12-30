@@ -61,7 +61,8 @@ main > section { margin-bottom: var(--s6); }
 .foot { max-width: var(--page); margin: 0 auto; padding: var(--s5) var(--edge) calc(var(--s6) + env(safe-area-inset-bottom)); border-top: 1px solid var(--panel); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2) var(--s5); color: var(--soft); }
 .foot p { margin: 0; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0 var(--s4); }
-.foot a, .foot .link { display: inline-block; padding: 12px 0; color: var(--soft); text-decoration: none; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 4px var(--s4); }
+.foot a, .foot .link { display: block; margin: 0; padding: 12px 0; color: var(--soft); text-decoration: none; }
 .foot a:hover { color: #fff; text-decoration: underline; }
 
 .button { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 48px; padding: 10px 22px; border: 0; border-radius: var(--r-m); background: linear-gradient(var(--sun-light), var(--sun)); color: var(--on-sun); font-weight: 700; font-size: 1.0625rem; text-decoration: none; box-shadow: 0 4px 0 var(--sun-deep), var(--lift); transition: transform var(--quick) var(--ease), box-shadow var(--quick) var(--ease), filter var(--quick); }
@@ -100,7 +101,7 @@ main > section { margin-bottom: var(--s6); }
 .quests a:hover small { background: var(--sun); color: var(--on-sun); }
 .quests .done small { background: #19c39a; color: #06251d; }
 @media (min-width: 760px) { .quests { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 899px) { .places .small { display: none; } .places a { padding: 4px 8px; font-size: 0.6875rem; } #quest-note { margin: 0 0 var(--s2); } }
+@media (max-width: 899px) { .places .small { display: none; } .places a { padding: 7px 9px; font-size: 0.6875rem; } #quest-note { margin: 0 0 var(--s2); } }
 .hero .actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s3); }
 .row h2, #games h2 { display: inline-block; }
 .row .note { display: inline-block; margin-left: var(--s3); font-size: var(--t-s); }
@@ -109,7 +110,6 @@ main > section { margin-bottom: var(--s6); }
 .strip::-webkit-scrollbar { display: none; }
 .strip > li { scroll-snap-align: start; }
 .has-recent #recent { display: block !important; min-height: calc(43vw * 0.75 + 52px); }
-.home #games { content-visibility: auto; contain-intrinsic-size: auto 2600px; }
 .grid { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s3); }
 
 .card { position: relative; border-radius: var(--r-m); }
@@ -272,7 +272,6 @@ td .medal { padding: 1px 10px; border-radius: var(--r-full); font-size: var(--t-
   .strip { grid-auto-columns: calc((100% - 5 * var(--s4)) / 6); gap: var(--s4); }
   .has-recent #recent { min-height: 200px; }
   .grid { grid-template-columns: repeat(5, 1fr); gap: var(--s4); }
-  .home #games { contain-intrinsic-size: auto 1700px; }
   .game .stage { height: calc(100svh - var(--top) - 1px); }
   .game .stage:fullscreen, .game .stage.big { height: 100dvh; }
   .guide { grid-template-columns: 1fr 1.3fr; }
