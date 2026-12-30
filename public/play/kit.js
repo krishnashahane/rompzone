@@ -25,15 +25,23 @@ let bestKey = 'best:' + slug
 let best = 0
 let muted = store.get('muted') === '1'
 let audio = null
+// A friend's score, from a shared link such as ?beat=1200. Only a plain number is ever used.
+const sent = new URLSearchParams(location.search).get('beat')
+const dare = /^\d{1,7}$/.test(sent ?? '') ? Number(sent) : 0
+let beaten = false
 let hiss = null
 let last = 0
 let game
 let world = null // set when the 3D view is running
 let view = null
+let tune = null // the music of this game
+// The game is a 600 by 600 square. The picture carries on past it to fill the screen, and V says how far.
+const V = { x0: 0, y0: 0, x1: SIZE, y1: SIZE, w: SIZE, h: SIZE }
 
 const api = {
   W: SIZE,
   H: SIZE,
+  V,
   calm,
   get level() { return LEVELS ? pace3 : 1 }, // 0 easy, 1 normal, 2 hard
   rnd: (a, b) => a + Math.random() * (b - a),
@@ -42,23 +50,24 @@ const api = {
     score = Math.floor(value)
     if (score === before) return
     $('score').textContent = score
+    if (dare && !beaten && score > dare && state === 'playing') { beaten = true; $('dare').textContent = 'You beat it!'; fx.pop('Challenge beaten!', 300, 210); fx.burst(300, 240, '#ffc93c', 40) }
     if (state !== 'playing' || !game.at || score - before < (game.step ?? 1)) return
     const [x, y] = game.at()
     fx.burst(x, y); fx.pop('+' + (score - before), x, y - 26)
   },
   say(text) { $('status').textContent = text },
+  // A small bell-like sound with a soft echo.
   beep(freq, length = 0.12, type = 'sine') {
     if (muted || !audio) return
-    const osc = audio.createOscillator()
-    const gain = audio.createGain()
-    const now = audio.currentTime
-    osc.type = type
-    osc.frequency.value = freq
-    gain.gain.setValueAtTime(0.12, now)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + length)
-    osc.connect(gain).connect(audio.destination)
-    osc.start(now)
-    osc.stop(now + length)
+    const at = audio.currentTime, gain = audio.createGain(), cut = audio.createBiquadFilter()
+    cut.type = 'lowpass'; cut.frequency.setValueAtTime(Math.min(9000, freq * 9), at); cut.frequency.exponentialRampToValueAtTime(Math.max(300, freq * 2), at + length)
+    gain.gain.setValueAtTime(0.0001, at); gain.gain.linearRampToValueAtTime(0.13, at + 0.004); gain.gain.exponentialRampToValueAtTime(0.0008, at + length * 1.5)
+    for (const [k, tone, loud] of [[1, type, 1], [2.002, 'sine', 0.35], [0.5, 'triangle', 0.3]]) {
+      const osc = audio.createOscillator(), part = audio.createGain()
+      osc.type = tone; osc.frequency.setValueAtTime(freq * k * 1.03, at); osc.frequency.exponentialRampToValueAtTime(freq * k, at + 0.03); part.gain.value = loud
+      osc.connect(part).connect(cut); osc.start(at); osc.stop(at + length * 1.6)
+    }
+    cut.connect(gain).connect(out())
   },
   // For music: a tone or a drum, `wait` seconds from now.
   note(freq, wait = 0, length = 0.2, type = 'sine', loud = 0.1) {
@@ -66,12 +75,12 @@ const api = {
     const osc = audio.createOscillator(), gain = audio.createGain(), at = audio.currentTime + wait
     osc.type = type; osc.frequency.value = freq
     gain.gain.setValueAtTime(0.0001, at); gain.gain.linearRampToValueAtTime(loud, at + 0.012); gain.gain.exponentialRampToValueAtTime(0.0005, at + length)
-    osc.connect(gain).connect(audio.destination); osc.start(at); osc.stop(at + length)
+    osc.connect(gain).connect(out()); osc.start(at); osc.stop(at + length)
   },
   drum(kind, wait = 0, loud = 1) {
     if (muted || !audio) return
     const at = audio.currentTime + wait, gain = audio.createGain(), [peak, length] = { kick: [0.34, 0.16], tom: [0.2, 0.14], snare: [0.12, 0.13], hat: [0.05, 0.04] }[kind]
-    gain.gain.setValueAtTime(peak * loud, at); gain.gain.exponentialRampToValueAtTime(0.0005, at + length); gain.connect(audio.destination)
+    gain.gain.setValueAtTime(peak * loud, at); gain.gain.exponentialRampToValueAtTime(0.0005, at + length); gain.connect(out())
     if (kind === 'kick' || kind === 'tom') {
       const osc = audio.createOscillator(), high = kind === 'kick' ? 150 : 260
       osc.frequency.setValueAtTime(high, at); osc.frequency.exponentialRampToValueAtTime(high / 3, at + length)
@@ -92,13 +101,14 @@ const api = {
     const record = keepBest()
     const first = markDay()
     document.dispatchEvent(new Event('rompzone:day'))
-    api.beep(150, 0.35, 'triangle')
+    tune?.stop(); finale(record)
     fx.shake(16)
     const won = pace3 ? medals.filter((m) => score >= m).length : 0
     const next = !pace3 ? LEVELS ? ' Medals need Normal or Hard.' : ' Medals need Normal or Turbo.' : won < 3 ? ` ${MEDAL[won][0].toUpperCase() + MEDAL[won].slice(1)} at ${medals[won].toLocaleString('en')}.` : ''
     $('medal').className = 'medal ' + (MEDAL[won - 1] ?? '')
     if (view) paintSkins()
-    show(record ? 'New best: ' + score : 'Score: ' + score, message + (won ? ` You earned ${MEDAL[won - 1]}!` : '') + next + (first && streak().run > 1 ? ` ${streak().run} days in a row!` : ''), 'Play again')
+    towards(won, record)
+    show(record ? 'New best' : 'Score', message + (won ? ` You earned ${MEDAL[won - 1]}!` : '') + next + (first && streak().run > 1 ? ` ${streak().run} days in a row!` : ''), 'Play again')
     // A short pause stops a last-moment tap from restarting the game.
     $('play').disabled = true
     setTimeout(() => { $('play').disabled = false; $('play').focus({ preventScroll: true }) }, 350)
@@ -107,12 +117,39 @@ const api = {
   },
 }
 
+// Everything goes through one quiet echo and a limiter, so sounds sit together and never crackle.
+let bus = null
+function out() {
+  if (bus) return bus
+  bus = audio.createGain()
+  const wet = audio.createGain(), echo = audio.createDelay(0.5), back = audio.createGain(), soft = audio.createBiquadFilter(), limit = audio.createDynamicsCompressor()
+  echo.delayTime.value = 0.19; back.gain.value = 0.28; wet.gain.value = 0.22; soft.type = 'lowpass'; soft.frequency.value = 2600
+  bus.connect(limit); bus.connect(wet).connect(echo).connect(soft).connect(back).connect(echo); soft.connect(limit); limit.connect(audio.destination)
+  return bus
+}
+
 function setPace(i) {
   pace3 = i
   bestKey = 'best:' + slug + PACES[i].key
   best = Number(store.get(bestKey)) || 0
   $('best').textContent = best
   for (const b of $('paces').children) b.setAttribute('aria-pressed', String(Number(b.dataset.pace) === i))
+}
+// The end of a round: a rising or a falling phrase, and paper confetti for a new best.
+function finale(record) {
+  const notes = record ? [523, 659, 784, 1047] : [392, 330, 262]
+  notes.forEach((f, i) => api.note(f, i * 0.11, record && i === 3 ? 0.7 : 0.32, 'triangle', 0.13))
+  if (record && score) for (let i = 0; i < 5; i++) fx.burst(110 + i * 95, 190 + (i % 2) * 70, ['#ffc93c', '#ff5fa8', '#19d3c0', '#8f7bff', '#ff7a4a'][i], 18)
+}
+// How close this round came to the next medal, or to the score a friend sent.
+function towards(won, record) {
+  const goal = dare > best || (dare && score < dare) ? dare : medals[Math.min(2, won)], k = pace3 ? Math.min(1, score / goal) : 0
+  $('climb').hidden = !k
+  $('climb').value = k
+  $('climb').setAttribute('aria-label', `${Math.round(k * 100)} percent of the way to ${goal}`)
+  const from = record ? 0 : score, began = performance.now()
+  $('tally').textContent = calm ? score.toLocaleString('en') : from.toLocaleString('en')
+  if (!calm && record) requestAnimationFrame(function count(t) { const q = Math.min(1, Math.max(0, t - began) / 700); $('tally').textContent = Math.round(score * (1 - (1 - q) ** 3)).toLocaleString('en'); if (q < 1 && state === 'over') requestAnimationFrame(count) })
 }
 function keepBest() {
   if (score <= best) return false
@@ -130,6 +167,8 @@ function show(title, message, button) {
   $('overlay').hidden = false
   $('pause').disabled = state !== 'playing'
   $('share').hidden = state !== 'over'
+  $('tally').hidden = state !== 'over'
+  if (state !== 'over') $('climb').hidden = true
   $('medal').hidden = state !== 'over'
   $('paces').hidden = !stage.dataset.paces || state === 'paused'
   stage.classList.remove('is-playing')
@@ -139,13 +178,36 @@ function show(title, message, button) {
 // Slow phones get a softer picture instead of a slower game.
 let sharp = 2
 let pace = 1 / 60
+// The screen's own time per frame. Battery savers hold it at 1/30, which is not the game being slow.
+let rhythm = 1 / 60, warm = 0, blamed = 0
+function feelRhythm() {
+  const gaps = []; let before = 0
+  requestAnimationFrame(function tick(now) {
+    if (before) gaps.push((now - before) / 1000)
+    before = now
+    if (gaps.length < 14) return requestAnimationFrame(tick)
+    // Loading makes some frames late, so trust the quicker ones.
+    rhythm = Math.min(1 / 30, Math.max(1 / 60, gaps.sort((a, b) => a - b)[4])); pace = rhythm
+  })
+}
+let quality = 2 // 2: full light and glow, 1: no glow, 0: also a softer picture
 function resize() {
+  const box = canvas.getBoundingClientRect(), wide = box.width, high = box.height
+  if (!wide || !high) return
+  // Leave room for the score above and the buttons below, or beside the board on a phone held sideways.
+  const flat = high < 460 && wide > high, top = flat ? 0 : 48, foot = flat ? 0 : 68
+  const side = Math.min(wide - (flat ? 150 : 0), high - top - foot), unit = side / SIZE
+  const left = (wide - side) / 2, up = top + (high - top - foot - side) * 0.5
+  V.x0 = -left / unit; V.y0 = -up / unit; V.w = wide / unit; V.h = high / unit; V.x1 = V.x0 + V.w; V.y1 = V.y0 + V.h
+  stage.style.setProperty('--left', left + 'px'); stage.style.setProperty('--up', up + 'px'); stage.style.setProperty('--side', side + 'px')
   if (!pen) return
-  const ratio = Math.min(devicePixelRatio || 1, sharp)
-  canvas.width = canvas.height = SIZE * ratio
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-  pen.scale1(ratio)
-  world?.size(ratio, sharp < 1.3)
+  const ratio = Math.min(devicePixelRatio || 1, sharp, Math.sqrt((view ? 2.3e6 : 3e6) / (wide * high)))
+  const X = Math.round(wide * ratio), Y = Math.round(high * ratio)
+  if (canvas.width !== X || canvas.height !== Y) { canvas.width = X; canvas.height = Y }
+  const k = unit * ratio
+  ctx.setTransform(k, 0, 0, k, left * ratio, up * ratio)
+  pen.scale1(k)
+  world?.size(V, X, Y, quality < 2)
   if (game) draw()
 }
 
@@ -157,7 +219,7 @@ function draw() {
     view.draw()
     world.render(Math.min(0.05, (now - drawn) / 1000))
     drawn = now
-    ctx.clearRect(0, 0, SIZE, SIZE)
+    ctx.clearRect(V.x0, V.y0, V.w, V.h)
     pen.save(); game.hud(pen); view.hud?.(pen); pen.restore()
     ctx.save(); fx.draw(ctx, SIZE); ctx.restore()
     return
@@ -165,7 +227,7 @@ function draw() {
   ctx.save()
   ctx.translate(...fx.offset())
   pen.fillStyle = game.sky ?? '#1a2350'
-  pen.fillRect(0, 0, SIZE, SIZE)
+  pen.fillRect(V.x0, V.y0, V.w, V.h)
   pen.save()
   game.draw(pen)
   pen.restore()
@@ -188,11 +250,17 @@ function frame(now) {
   if (state !== 'playing') return
   // The first frame can carry a time from just before the start, so never go backwards.
   const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 30))
+  const real = Math.min((now - last) / 1000, rhythm * 2)
   last = now
-  pace += (dt - pace) * 0.08
-  if (pace > 1 / 48 && sharp > 0.75) { sharp = Math.max(0.75, Math.min(sharp, devicePixelRatio || 1) * 0.7); pace = 1 / 60; pen.plain = sharp < 1.3; resize() }
+  // The first frames prepare the picture and are always slower, so they do not count.
+  if (++warm > 30) pace += (Math.max(0, real) - pace) * 0.08
+  if (pace > rhythm * 1.25 && view && quality === 2) { quality = 1; pace = rhythm; warm = 0; store.set('soft3d', '1'); resize() } else
+  if (pace > rhythm * 1.25 && sharp > 0.75) { quality = 0; sharp = Math.max(0.75, Math.min(sharp, devicePixelRatio || 1) * 0.7); pace = rhythm; warm = 0; pen.plain = sharp < 1.3; resize() }
   // Still slow at the softest setting: use the flat version from now on.
-  if (view && sharp <= 0.75 && pace > 1 / 36) { store.set('flat', '1'); close3d(); sharp = 1; pace = 1 / 60; resize() }
+  if (view && sharp <= 0.75 && pace > rhythm * 1.67) { store.set('no3d', '1'); close3d(); sharp = 1; blamed = pace; pace = rhythm; warm = 0; resize() }
+  // Flat and no faster: 3D was not the cause, so allow it again next time.
+  if (blamed && warm > 90) { if (pace > blamed * 0.85) { store.set('no3d', '0'); store.set('soft3d', '0') } blamed = 0 }
+  tune?.push(Math.min(1, score / (medals[2] || 1)))
   const step = dt * PACES[pace3].rate
   if (step > dt) game.update?.(step / 2)
   if (state === 'playing') game.update?.(step > dt ? step / 2 : step)
@@ -216,7 +284,7 @@ function play() {
     audio ??= new AudioContext()
     audio.resume()
   } catch { /* the game works without sound */ }
-  if (!resume) { played(slug); fx.clear(); api.score(0); game.start() }
+  if (!resume) { played(slug); fx.clear(); api.score(0); beaten = false; game.start(); if (!calm) { stage.classList.remove('enter'); void stage.offsetWidth; stage.classList.add('enter') } }
   if (!store.get('seen:' + slug)) {
     store.set('seen:' + slug, '1')
     $('hint').textContent = how
@@ -224,6 +292,7 @@ function play() {
     setTimeout(() => { $('hint').hidden = true }, 5000)
   }
   state = 'playing'
+  if (!game.music) tune?.play(audio, out(), () => !muted)
   $('overlay').hidden = true
   $('pause').disabled = false
   $('poster').hidden = true
@@ -239,13 +308,16 @@ function pause() {
   if (state !== 'playing') return
   game.up?.(true)
   keepBest()
+  tune?.stop()
   state = 'paused'
   show('Paused', 'Your game is waiting for you.', 'Keep playing')
 }
 
 function point(event) {
   const box = canvas.getBoundingClientRect()
-  const x = (event.clientX - box.left) * SIZE / box.width, y = (event.clientY - box.top) * SIZE / box.height
+  let x = V.x0 + (event.clientX - box.left) * V.w / box.width, y = V.y0 + (event.clientY - box.top) * V.h / box.height
+  // Most games only know their square, so a touch outside it counts at the nearest edge.
+  if (!game.wide) { x = Math.max(0, Math.min(SIZE, x)); y = Math.max(0, Math.min(SIZE, y)) }
   return view?.pick ? [x, y, ...view.pick(x, y)] : [x, y]
 }
 
@@ -279,7 +351,6 @@ addEventListener('keyup', onKey)
 addEventListener('blur', pause)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
 addEventListener('pagehide', pause)
-addEventListener('resize', resize)
 
 // Start the 3D view. If the device cannot run it, the flat drawing is used instead.
 async function open3d() {
@@ -287,7 +358,7 @@ async function open3d() {
   deep.className = 'deep'
   try {
     const [{ makeWorld }, module] = await Promise.all([import(`./world.js?v=${stage.dataset.version}`), import(`./3d/${slug}.js?v=${stage.dataset.version}`)])
-    world = makeWorld(deep, calm)
+    world = makeWorld(deep, calm, V)
     view = module.default(world, game)
     fx.map = view.map
     canvas.before(deep)
@@ -329,7 +400,7 @@ async function sendCard() {
   const won = medalsOf(slug, medals)
   try {
     const { openCard } = await import(`../share.js?v=${stage.dataset.version}`)
-    await openCard({ slug, name: stage.dataset.name, score: shown ? shown.toLocaleString('en') : 'Your turn', note: shown ? (state === 'over' ? 'Can you beat my score?' : 'My best. Can you beat it?') : 'Free in your browser.', medal: MEDAL[won - 1], run: streak().run, text, version: stage.dataset.version })
+    await openCard({ beat: shown, slug, name: stage.dataset.name, score: shown ? shown.toLocaleString('en') : 'Your turn', note: shown ? (state === 'over' ? 'Can you beat my score?' : 'My best. Can you beat it?') : 'Free in your browser.', medal: MEDAL[won - 1], run: streak().run, text, version: stage.dataset.version })
   } catch (error) { console.info('No score card.', error.message); api.say('The score card could not be made.') }
 }
 $('share').addEventListener('click', sendCard)
@@ -348,15 +419,17 @@ let loading = null
 function load() {
   return loading ??= (async () => {
     const v = stage.dataset.version
+    feelRhythm()
     try {
-      const [{ lit, effects }, { makeArt }, module] = await Promise.all([import(`./lit.js?v=${v}`), import(`./art.js?v=${v}`), import(`./${slug}.js?v=${v}`), document.fonts?.load('700 20px Fredoka').catch(() => {})])
-      pen = lit(ctx, SIZE); fx = effects(calm); art = makeArt(calm)
+      const [{ lit, effects }, { makeArt }, module, { makeTune }] = await Promise.all([import(`./lit.js?v=${v}`), import(`./art.js?v=${v}`), import(`./${slug}.js?v=${v}`), import(`./tune.js?v=${v}`), document.fonts?.load('700 20px Fredoka').catch(() => {})])
+      pen = lit(ctx, V); fx = effects(calm, V); art = makeArt(calm, V); tune = makeTune(slug, stage.dataset.mood)
       Object.assign(api, { fx, art })
       game = module.default(api)
       if (game.bestKey) { bestKey = game.bestKey; best = Number(store.get(bestKey)) || 0; $('best').textContent = best }
       game.start()
-      if (stage.dataset.deep && store.get('flat') !== '1') await open3d()
+      if (stage.dataset.deep && store.get('no3d') !== '1') await open3d()
       state = 'ready'
+      if (store.get('soft3d') === '1') quality = 1
       resize()
       $('poster').hidden = true
     } catch (error) {
@@ -368,6 +441,8 @@ function load() {
   })()
 }
 
+if (dare) { $('dare').hidden = false; $('dare').textContent = `Beat ${dare.toLocaleString('en')}` }
+new ResizeObserver(resize).observe(canvas)
 showSound()
 best = Number(store.get(bestKey)) || 0
 $('best').textContent = best
