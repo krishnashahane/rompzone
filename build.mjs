@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { games, lists } from './src/games.mjs'
 import { ads } from './src/ads.mjs'
 import { pages } from './src/pages.mjs'
+import { SPOTS } from './public/spots.js'
 
 // The address used in canonical links, the sitemap and share pictures.
 const SITE = 'https://rompzone.com'
@@ -101,10 +102,15 @@ const row = (id, title, list, note = '') => `<section class="row" id="${id}"><h2
 
 const lead = find(lists.lead)
 const daily = games.filter((g) => g.daily), fresh = [...games.filter((g) => g.fresh), ...lists.newer.map(find)].slice(0, 10)
+// Games for the daily quests. Daily puzzles and the idle game are left out.
+write('quest-list.js', `export const LIST = ${JSON.stringify(games.filter((g) => !g.daily && !['honey-works', 'past-paws'].includes(g.slug)).map((g) => [g.slug, g.name, g.medals[0]]))}\n`)
 write('index.html', layout({
   title: 'rompzone', path: '/', page: 'home',
   description: 'Free browser games made for rompzone: arcade, puzzle, memory and strategy. No download and no account.',
-  body: `<section class="hero"><img src="/covers/${lead.slug}.webp?v=${v}" alt="" width="520" height="390" fetchpriority="high"><div><h1>Got five minutes? Play something.</h1><p>Free games that open right in your browser. No download, no account.</p><p class="actions"><a class="button" data-go="${lead.slug}" href="/games/${lead.slug}">${icon('play')}Play ${lead.name}</a><button type="button" class="button quiet" id="surprise" hidden>${icon('dice')}Surprise me</button></p></div></section>
+  body: `<section class="hero" id="isle"><picture><source media="(min-width: 900px)" srcset="/isle-wide.webp?v=${v}" width="1280" height="460"><img src="/isle-tall.webp?v=${v}" alt="" width="390" height="500" fetchpriority="high"></picture>
+<nav class="places" aria-label="Games on the island">${Object.entries(SPOTS).map(([slug, s]) => `<a href="/games/${slug}" data-go="${slug}"${s[3] ? ' class="small"' : ''}>${find(slug).name}</a>`).join('')}</nav>
+<div><h1>Got five minutes? Play something.</h1><p>Free games that open right in your browser. No download, no account.</p><p class="actions"><a class="button" data-go="${lead.slug}" href="/games/${lead.slug}">${icon('play')}Play ${lead.name}</a><button type="button" class="button quiet" id="surprise" hidden>${icon('dice')}Surprise me</button></p><p class="gift" id="gift">Win a medal and a sailing boat arrives at your island.</p></div></section>
+<section class="row" id="quests"><h2>Today's quests</h2><p class="note" id="quest-note">0 of 3 done. Finish all three to light a lantern on your island.</p><ul class="quests" id="quest-list"><li><noscript>Turn on JavaScript to see them.</noscript></li><li></li><li></li></ul></section>
 <section class="row" id="recent" hidden><h2>Continue playing</h2><ul class="strip" id="recent-list"></ul></section>
 <section class="row" id="daily"><h2>Daily</h2><ul class="strip">${daily.map((g) => card(g, true)).join('')}<li class="streak-card"><a href="/me">${icon('flame')}<b data-streak-name>Start a streak</b><span data-streak-text>Finish one round of any game to start a streak.</span></a></li></ul></section>
 ${row('new', 'New', fresh)}
