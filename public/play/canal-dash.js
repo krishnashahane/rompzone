@@ -75,8 +75,8 @@ export default function canalDash({ art, fx, W, H, calm, score, end, beep }) {
       art.sun(g, 410, 118, 40, '#ffe08a')
       art.cloud(g, 120, 62, 0.9, '#ffd9e0', 0.9); art.cloud(g, 300, 40, 0.55, '#ffd9e0', 0.75)
       art.ridge(g, '#8d5bb8', 150, 46, 40, '#e88aa0', 1); art.ridge(g, '#5d4a9c', 168, 26, 300, '#a86aa8', 0.8)
-      c.fillStyle = art.down(c, 170, 600, '#8fcf6a', '#4fae5c', '#25784f'); c.fillRect(-20, 170, 640, 460)
-      for (let i = 13; i >= 0; i--) { const z0 = art.mod(i * 9 - run, 117), [, y, s] = place(1, z0); c.fillStyle = 'rgba(255,255,190,.1)'; c.fillRect(-20, y, 640, 26 * s) }
+      c.fillStyle = art.down(c, 170, 600, '#8fcf6a', '#4fae5c', '#25784f'); c.fillRect(api.V.x0, 170, api.V.w, 460)
+      for (let i = 13; i >= 0; i--) { const z0 = art.mod(i * 9 - run, 117), [, y, s] = place(1, z0); c.fillStyle = 'rgba(255,255,190,.1)'; c.fillRect(api.V.x0, y, api.V.w, 26 * s) }
       c.fillStyle = '#f0d29a'; c.beginPath(); c.moveTo(262, 170); c.lineTo(338, 170); c.lineTo(742, H); c.lineTo(-142, H); c.fill()
       c.fillStyle = art.down(c, 170, 600, '#ffd9a8', '#3fc1cf', '#1784b8', '#125a9c'); c.beginPath(); c.moveTo(268, 170); c.lineTo(332, 170); c.lineTo(700, H); c.lineTo(-100, H); c.fill()
       for (let i = 0; i < 44; i++) { const z = art.mod(art.noise(i) * 108 - run, 108), [px, y, s] = place(art.noise(i + 40) * 3 - 0.5, z); c.fillStyle = `rgba(255,255,255,${0.14 + 0.3 * s})`; c.beginPath(); c.ellipse(px, y, 34 * s, 3 * s, 0, 0, 7); c.fill() }
