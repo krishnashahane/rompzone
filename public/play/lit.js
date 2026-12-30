@@ -51,7 +51,8 @@ function scene(hex) {
 let shade
 
 // Wrap a 2D context so simple fills and strokes come out lit from above.
-export function lit(ctx, size) {
+export function lit(ctx, V) {
+  const size = 600
   let x0, y0, x1, y1, round, parts, style = '#000', edge = '#000', scale = 1
   const see = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
   const g = {
@@ -100,7 +101,7 @@ export function lit(ctx, size) {
     },
     fillRect(x, y, w, h) {
       if (solid(style)) {
-        if (w >= size - 2 && h >= size - 2) return ctx.drawImage(scene(style), x, y, w, h)
+        if (w >= size - 2 && h >= size - 2) return ctx.drawImage(scene(style), V.x0, V.y0, V.w, V.h)
         if (Math.min(w, h) >= 9 && Math.abs(w - h) > 4) { const t = tone(style), q = ctx.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, t.top); q.addColorStop(Math.min(0.5, 30 / h), t.mid); q.addColorStop(1, t.low); ctx.fillStyle = q; return ctx.fillRect(x, y, w, h) }
       }
       ctx.fillStyle = style; ctx.fillRect(x, y, w, h)
@@ -125,7 +126,7 @@ export function lit(ctx, size) {
 }
 
 // Sparks, pop-up text and shake. Positions are board positions.
-export function effects(calm) {
+export function effects(calm, V) {
   let bits = [], words = [], power = 0
   const self = {
     map: null, // turns game positions into board positions in 3D games
@@ -156,7 +157,7 @@ export function effects(calm) {
       }
       c.globalAlpha = 1
       shade ??= layer(300, (q, n) => { const v = q.createRadialGradient(n / 2, n * 0.46, n * 0.36, n / 2, n / 2, n * 0.76); v.addColorStop(0, 'rgba(10,6,40,0)'); v.addColorStop(1, 'rgba(30,8,80,.22)'); q.fillStyle = v; q.fillRect(0, 0, n, n) })
-      c.drawImage(shade, 0, 0, size, size)
+      c.drawImage(shade, V.x0, V.y0, V.w, V.h)
       c.textAlign = 'center'; c.font = '700 34px Fredoka, system-ui'; c.lineJoin = 'round'
       for (const w of words) { c.globalAlpha = Math.min(1, w.t * 3); c.lineWidth = 8; c.strokeStyle = '#1b1440'; c.strokeText(w.text, w.x, w.y); c.fillStyle = '#fff'; c.fillText(w.text, w.x, w.y) }
       c.globalAlpha = 1
