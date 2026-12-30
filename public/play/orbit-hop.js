@@ -21,7 +21,12 @@ export default function orbitHop({ art, fx, W, H, rnd, score, end, beep }) {
   }
 
   return {
+    state: () => ({ planets, ship, current, camera, trail, left: Math.max(0, 1 - clock / limit()) }),
     at: () => [ship.x, ship.y - camera],
+    hud(g) {
+      const c = g.raw, p = planets[current], k = Math.max(0, 1 - clock / limit()); c.lineCap = 'round'
+      for (const [w, h] of [[14, art.soft(p.color, 0.35)], [6, k < 0.3 ? '#ff5a6e' : '#ffffff']]) { c.lineWidth = w; c.strokeStyle = h; c.beginPath(); c.arc(p.x, p.y - camera, p.orbit, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); c.stroke() }
+    },
     start() {
       planets = [{ x: W / 2, y: 0, r: 26, orbit: 64, color: COLORS[0] }]
       hops = 0
