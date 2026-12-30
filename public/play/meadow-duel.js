@@ -49,7 +49,15 @@ export default function meadowDuel({ art, W, score, end, beep, say }) {
   }
   function toggle() { if (fresh) { friend = !friend; say(friend ? 'Two players' : 'Against the computer') } }
 
+  function hud(g) {
+    const B = N * S
+    art.text(g, 'Sun ' + patch(board, 1), OX - 8, 46, 32, 'left', '#ffe04a'); art.text(g, 'Berry ' + patch(board, 2), OX + B + 8, 46, 32, 'right', '#ff9a9a')
+    if (fresh) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(W / 2 - 135, 54, 270, 40, 20); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 17px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', W / 2, 80) } else art.text(g, done ? 'The meadow is full' : (turn === 1 ? 'Sun' : 'Berry') + ' to plant', W / 2, 84, 22)
+  }
+
   return {
+    state: () => ({ board, cursor, keys, N, OX, OY, S }),
+    hud,
     at: () => [OX + (hot % N + 0.5) * S, OY + (Math.floor(hot / N) + 0.5) * S],
     start() {
       board = Array(N * N).fill(0)
@@ -70,8 +78,7 @@ export default function meadowDuel({ art, W, score, end, beep, say }) {
       art.sky(g, '#54bdf5', '#c4f0d0', '#7fd060', '#3fa85a')
       art.sun(g, 30, 40, 24, '#fff0a0'); art.cloud(g, 548, 70, 0.6); art.grass(g, 604, '#3aa04e', 44, 15); for (let i = 0; i < 8; i++) { art.flower(g, 22 + (i % 2) * 22, 210 + i * 47, 1.2, i % 3 ? '#ff8fc0' : '#ffffff'); art.flower(g, 556 + (i % 2) * 22, 200 + i * 47, 1.2, i % 3 ? '#b89aff' : '#ffe27a') }
       art.frame(g, OX, OY, B, B, '#b8743f', '#6a4030', 12)
-      art.text(g, 'Sun ' + patch(board, 1), OX - 8, 46, 32, 'left', '#ffe04a'); art.text(g, 'Berry ' + patch(board, 2), OX + B + 8, 46, 32, 'right', '#ff9a9a')
-      if (fresh) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(W / 2 - 135, 54, 270, 40, 20); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 17px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', W / 2, 80) } else art.text(g, done ? 'The meadow is full' : (turn === 1 ? 'Sun' : 'Berry') + ' to plant', W / 2, 84, 22)
+      hud(g)
       for (let k = 0; k < N * N; k++) {
         const x = OX + (k % N) * S, y = OY + Math.floor(k / N) * S, v = board[k], mx = x + S / 2, my = y + S / 2, odd = (k + Math.floor(k / N)) % 2
         c.fillStyle = art.down(c, y, y + S, ...[odd ? ['#8fdc62', '#5fb84e'] : ['#a4e872', '#6fc858'], ['#ffe98a', '#ffc23d'], ['#ffb8c4', '#f0708a'], ['#8fdc62', '#5fb84e']][v]); c.beginPath(); c.roundRect(x + 2, y + 2, S - 4, S - 4, 12); c.fill(); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; c.stroke()
@@ -83,10 +90,10 @@ export default function meadowDuel({ art, W, score, end, beep, say }) {
       }
       if (keys) art.pick(g, OX + cursor[0] * S, OY + cursor[1] * S, S)
     },
-    down(px, py) {
+    down(px, py, gx = px, gy = py) {
       keys = false
       if (py < 104) { if (Math.abs(px - W / 2) < 140 && py > 50) toggle(); return }
-      const x = Math.floor((px - OX) / S), y = Math.floor((py - OY) / S)
+      const x = Math.floor((gx - OX) / S), y = Math.floor((gy - OY) / S)
       if (x >= 0 && y >= 0 && x < N && y < N && (friend || turn === 1)) place(y * N + x)
     },
     key(k, isDown) {
