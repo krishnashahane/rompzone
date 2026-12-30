@@ -27,7 +27,7 @@ export async function drawCard({ slug, name, score, medal, run, note, version })
 
 export async function openCard(info) {
   const box = document.getElementById('card-box'), say = document.getElementById('card-done'), send = document.getElementById('card-share'), save = document.getElementById('card-save'), copy = document.getElementById('card-copy')
-  const canvas = await drawCard(info), url = location.origin + location.pathname, picture = document.getElementById('card-picture')
+  const canvas = await drawCard(info), url = location.origin + location.pathname + (info.beat ? '?beat=' + info.beat : ''), picture = document.getElementById('card-picture')
   picture.src = canvas.toDataURL('image/png'); picture.alt = `Score card: ${info.name}, ${info.score}`
   const file = await new Promise((k) => canvas.toBlob((b) => k(new File([b], `rompzone-${info.slug}.png`, { type: 'image/png' })), 'image/png'))
   const files = navigator.canShare?.({ files: [file] })
