@@ -21,7 +21,13 @@ The tools include `art` (scenery and characters, `art.js`) and `fx` (sparks and 
 
 ## Saved data and offline play
 
-`me.js` keeps scores, medals, favorites and the daily streak in local storage. Nothing leaves the device. `src/sw.js` is the service worker: it keeps pages and games that were opened, so they work offline.
+`me.js` keeps scores, medals, favorites and the daily streak in local storage. `quests.js` picks three goals a day from the UTC date and keeps which ones are done. Nothing leaves the device. `src/sw.js` is the service worker: it keeps pages and games that were opened, so they work offline.
+
+## The island
+
+The home page shows `isle-wide.webp` or `isle-tall.webp` first. The live island in `island.js` starts when the visitor moves, taps, scrolls or types, so the first load stays light. `spots.js` says which games stand on it. It grows with medals, and gets a lantern for each day with all three quests done.
+
+A link that ends in `?beat=120` shows that score as a target in the game. Only digits are accepted.
 
 ## 3D games
 
