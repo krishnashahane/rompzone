@@ -37,7 +37,7 @@ export function dailyGrids(date) {
 }
 export const isWord = (row) => LIST.has(row.join(''))
 
-export default function wordTrellis({ art, fx, W, score, end, beep, say }) {
+export default function wordTrellis({ V, art, fx, W, score, end, beep, say }) {
   const today = new Date(), S = 78, GAP = 8, OX = (W - 5 * S - 4 * GAP) / 2
   const date = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
   let levels, n, grid, swaps, hints, stars, pick, cursor, keys, drag, won, shown, fixed, note, noteTime
@@ -82,7 +82,7 @@ export default function wordTrellis({ art, fx, W, score, end, beep, say }) {
     },
     draw(g) {
       const c = g.raw; art.sky(g, '#8fd8f8', '#c8f0e0', '#9ae08a'); art.sun(g, 520, 70, 30, '#fff0a8'); art.cloud(g, 90, 80, 0.8, '#ffffff', 0.9)
-      art.ridge(g, '#7ccf88', 470, 34, 40); g.fillStyle = '#5fb86a'; g.fillRect(-20, 520, 640, 100)
+      art.ridge(g, '#7ccf88', 470, 34, 40); g.fillStyle = '#5fb86a'; g.fillRect(V.x0, 520, V.w, V.y1 - 520)
       const top = OY() - 22, high = rows() * (S + GAP) + 34, wide = 5 * (S + GAP) + 26, left = OX - 17
       // Trellis with leaves and flowers
       g.fillStyle = '#ffffff'; for (const x of [left - 14, left + wide]) { g.beginPath(); g.roundRect(x, top - 14, 14, high + 50, 6); g.fill() }
