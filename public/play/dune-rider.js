@@ -7,8 +7,16 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 
 export default function duneRider({ art, fx, W, H, score, end, beep, say }) {
   let car, gas, brake, fuel, cans, far, bonus, empty, note
+  function hud(g) {
+    const c = g.raw
+    art.bar(g, 18, 16, 210, 28, fuel, fuel > 0.25 ? '#2fd98f' : '#ff5a5a', 'Fuel')
+    if (note > 0) art.text(g, 'Flip!', W / 2, 110, 46, 'center', '#ffe27a')
+    c.globalAlpha = 0.85; art.text(g, '◀ Brake', 20, 582, 20, 'left'); art.text(g, 'Gas ▶', W - 20, 582, 20, 'right'); c.globalAlpha = 1
+  }
 
   return {
+    state: () => ({ car, gas: gas && fuel > 0, cans, ground }),
+    hud,
     at: () => [190, 200],
     step: 40,
     start() {
@@ -83,9 +91,7 @@ export default function duneRider({ art, fx, W, H, score, end, beep, say }) {
       c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-40, -31); c.lineTo(38, -30); c.lineTo(42, -25); c.lineTo(-42, -25); c.fill(); c.fillStyle = '#fff3a8'; c.beginPath(); c.ellipse(45, -27, 4, 6, 0, 0, 7); c.fill(); art.glow(g, 56, -27, 26, '#fff3a8', 0.6)
       for (const w of [-27, 29]) { c.save(); c.translate(w, -13); c.rotate(car.x / 14); c.fillStyle = '#2b1d55'; c.beginPath(); for (let i = 0; i < 24; i++) { const r = i % 2 ? 17 : 14.5; c.lineTo(Math.cos(i * 0.2618) * r, Math.sin(i * 0.2618) * r) } c.fill(); g.fillStyle = '#ffd166'; g.beginPath(); g.arc(0, 0, 8.5, 0, 7); g.fill(); c.strokeStyle = '#8a5a1a'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(Math.cos(i * 1.047) * 8, Math.sin(i * 1.047) * 8); c.lineTo(-Math.cos(i * 1.047) * 8, -Math.sin(i * 1.047) * 8); c.stroke() } c.restore() }
       g.restore()
-      art.bar(g, 18, 16, 210, 28, fuel, fuel > 0.25 ? '#2fd98f' : '#ff5a5a', 'Fuel')
-      if (note > 0) art.text(g, 'Flip!', W / 2, 110, 46, 'center', '#ffe27a')
-      c.globalAlpha = 0.85; art.text(g, '◀ Brake', 20, 582, 20, 'left'); art.text(g, 'Gas ▶', W - 20, 582, 20, 'right'); c.globalAlpha = 1
+      hud(g)
     },
     down(x) { gas = x >= W / 2; brake = !gas },
     up() { gas = brake = false },
