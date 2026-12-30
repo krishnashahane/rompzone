@@ -1,4 +1,4 @@
-export default function ropeRumble({ art, fx, W, H, rnd, score, end, beep, say }) {
+export default function ropeRumble({ V, art, fx, W, H, rnd, score, end, beep, say }) {
   let rope, mark, dir, zone, pulls, wins, fresh, wait, note, plan, shake
   let friend = false
 
@@ -39,7 +39,7 @@ export default function ropeRumble({ art, fx, W, H, rnd, score, end, beep, say }
       art.cloud(g, art.mod(90 + t * 6, 760) - 80, 200, 0.8); art.cloud(g, art.mod(460 + t * 8, 760) - 80, 160, 1)
       art.ridge(g, '#7fcfa0', 300, 34, 60, '#b8e8a0', 0.5)
       for (let i = 0; i < 8; i++) art.pine(g, i * 86, 326, 1.1 + art.noise(i) * 0.5, i % 2 ? '#38a878' : '#4ab868')
-      c.fillStyle = art.down(c, 318, 600, '#a4e05a', '#5cc050', '#2f8f4a'); c.fillRect(-20, 318, 640, 300); art.grass(g, 326, '#5cc050', 15, 11)
+      c.fillStyle = art.down(c, 318, 600, '#a4e05a', '#5cc050', '#2f8f4a'); c.fillRect(V.x0, 318, V.w, V.y1 - 318); art.grass(g, 326, '#5cc050', 15, 11)
       for (let i = 0; i < 10; i++) art.flower(g, 25 + i * 61, 418 - (i % 3) * 13, 0.85, ['#ffffff', '#ff9fd0', '#ffe27a'][i % 3])
       g.fillStyle = '#8a5a3c'; g.beginPath(); g.ellipse(300, 374, 88, 25, 0, 0, 7); g.fill(); c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.ellipse(282, 367, 36, 6, -0.1, 0, 7); c.fill()
       const mid = 300 + rope * 105
