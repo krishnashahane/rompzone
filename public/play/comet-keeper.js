@@ -6,6 +6,9 @@ export default function cometKeeper({ art, fx, W, rnd, score, end, beep }) {
   let angle, items, lives, points, clock, next, turn, flash
 
   return {
+    state: () => ({ angle, items, lives, flash, clock, HALF }),
+    wide: true,
+    hud(g) { art.hearts(g, lives) },
     at: () => [C + Math.cos(angle) * 100, C + Math.sin(angle) * 100],
     start() { angle = -Math.PI / 2; items = []; lives = 3; points = 0; clock = 0; next = 0.6; turn = { left: false, right: false }; flash = 0 },
     update(dt) {
