@@ -142,6 +142,32 @@ if (all) {
   $('recent').hidden = !list.length
 }
 
+// ---- Home: today's quests
+if ($('quest-list')) import('./quests.js').then(({ quests }) => {
+  const list = quests(), done = list.filter((q) => q.done).length
+  $('quest-note').textContent = done === 3 ? 'All done. A new lantern stands on your island. Come back tomorrow for three more.' : `${done} of 3 done. Finish all three to light a lantern on your island.`
+  $('quest-list').replaceChildren(...list.map((q) => {
+    const li = document.createElement('li'), a = document.createElement('a'), img = new Image(72, 54), b = document.createElement('b'), small = document.createElement('small')
+    a.href = '/games/' + q.slug; a.dataset.go = q.slug; img.src = `/covers/${q.slug}.webp?v=${version}`; img.alt = ''
+    b.textContent = q.text; small.textContent = q.done ? 'Done' : 'Play'; li.classList.toggle('done', q.done)
+    a.append(img, b, small); li.append(a); return li
+  }))
+}).catch(() => { $('quests').hidden = true })
+
+// ---- Home: the island. The still picture shows first; the live one starts when the visitor does something.
+const hero = $('isle')
+if (hero) {
+  const won = Object.fromEntries([...document.querySelectorAll('#all .card')].map((c) => [c.dataset.slug, medalsOf(c.dataset.slug, JSON.parse(c.dataset.medals))])), total = Object.values(won).reduce((a, b) => a + b, 0)
+  const gifts = [[1, 'a sailing boat'], [3, 'a hot-air balloon'], [6, 'a windmill'], [10, 'a village'], [20, 'fireworks'], [40, 'a rainbow'], [80, 'a golden statue']], next = gifts.find(([n]) => n > total)
+  $('gift').textContent = total ? `Your island has ${total} ${total === 1 ? 'medal' : 'medals'}.` + (next ? ` Next at ${next[0]}: ${next[1]}.` : '') : 'Win a medal and a sailing boat arrives at your island.'
+  const wakes = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll']
+  const start = async () => {
+    for (const n of wakes) removeEventListener(n, start)
+    try { const [{ mount }, { lanterns }] = await Promise.all([import('./island.js'), import('./quests.js')]); mount(hero, { calm: still, medals: won, total, lanterns: lanterns() }) } catch { /* the picture stays */ }
+  }
+  if (!navigator.connection?.saveData) for (const n of wakes) addEventListener(n, start, { passive: true })
+}
+
 // ---- My games
 const mine = $('mine')
 if (mine) {
