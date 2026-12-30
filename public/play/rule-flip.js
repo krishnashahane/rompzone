@@ -5,7 +5,7 @@ const RULES = [
 ]
 const coin = () => Math.random() < 0.5
 
-export default function ruleFlip({ art, fx, W, H, rnd, score, end, beep, say }) {
+export default function ruleFlip({ V, art, fx, W, H, rnd, score, end, beep, say }) {
   let rule, leftIsYes, until, card, time, limit, lives, points, note
 
   function newRule() {
@@ -43,7 +43,7 @@ export default function ruleFlip({ art, fx, W, H, rnd, score, end, beep, say }) 
     },
     draw(g) {
       const c = g.raw
-      art.sky(g, '#ff8a5a', '#e8456a', '#a82f8a'); c.fillStyle = art.down(c, 0, H, '#3fd0d8', '#2f8ae0', '#4a4ac8'); c.fillRect(W / 2, -20, W / 2 + 20, H + 40)
+      art.sky(g, '#ff8a5a', '#e8456a', '#a82f8a'); c.fillStyle = art.down(c, 0, H, '#3fd0d8', '#2f8ae0', '#4a4ac8'); c.fillRect(W / 2, V.y0, V.x1 - W / 2, V.h)
       c.save(); c.translate(W / 2, 350); c.rotate(art.T() * 0.08); for (let i = 0; i < 18; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.09)' : 'rgba(255,255,255,0)'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 700, i * 0.349, (i + 1) * 0.349); c.fill() } c.restore(); art.glow(g, W / 2, 350, 260, '#fff6c0', 0.5)
       g.textAlign = 'center'; g.fillStyle = '#fff'
       g.font = '600 20px system-ui'; art.text(g, '← Left', W / 4, 96, 23); art.text(g, 'Right →', W * 0.75, 96, 23)
