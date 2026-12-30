@@ -25,6 +25,7 @@ export default function echoGarden({ art, W, rnd, score, end, beep, say }) {
   }
 
   return {
+    music: true, // the flowers are the tune
     at: () => [FLOWERS[Math.max(0, lit)].x, FLOWERS[Math.max(0, lit)].y],
     start() { song = []; lit = -1; glow = 0; sing() },
     update(dt) {
