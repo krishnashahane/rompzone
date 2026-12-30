@@ -92,7 +92,7 @@ export default function snowCourier({ art, fx, W, H, rnd, score, end, beep, say 
       for (const t of [...trees].sort((a, b) => a.y - b.y)) { if (!put && t.y > sled.y) { sledge(); put = true } art.pine(g, t.x, t.y + 8, t.r / 15, '#2b9a72', true) }
       if (!put) sledge()
       g.translate(0, top)
-      if (hurt) { c.fillStyle = `rgba(255,60,80,${hurt * 0.5})`; c.fillRect(-20, -20, 640, 640) }
+      if (hurt) { c.fillStyle = `rgba(255,60,80,${hurt * 0.5})`; c.fillRect(api.V.x0, -20, api.V.w, 640) }
       hud(g)
     },
     down(x, y, wx = x) { aim = wx },
