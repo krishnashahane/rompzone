@@ -18,7 +18,7 @@ for (const dir of ['games']) mkdirSync(new URL(dir, out))
 const read = (path) => readFileSync(new URL(path, root))
 const files = (dir, end) => existsSync(new URL('public/' + dir, root)) ? readdirSync(new URL('public/' + dir, root), { recursive: true }).filter((f) => f.endsWith(end)).sort().map((f) => `${dir}/${f}`) : []
 const hash = createHash('sha256').update(JSON.stringify(games)).update(read('build.mjs')).update(read('src/pages.mjs')).update(read('src/sw.js'))
-for (const file of ['style.css', 'app.js', 'me.js', 'early.js', 'share.js', 'ads.js', ...files('play', '.js'), ...files('covers', '.webp'), ...files('peek', '.webp')]) hash.update(read('public/' + file))
+for (const file of ['style.css', 'app.js', 'me.js', 'early.js', 'share.js', 'ads.js', 'island.js', 'spots.js', 'quests.js', 'isle-wide.webp', 'isle-tall.webp', ...files('play', '.js'), ...files('covers', '.webp'), ...files('peek', '.webp')]) hash.update(read('public/' + file))
 const v = hash.digest('hex').slice(0, 10)
 
 // `node build.mjs --preview-ads` shows grey boxes where ads would go. Never deploy that build.
