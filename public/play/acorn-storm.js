@@ -54,9 +54,23 @@ export default function acornStorm(api) {
     return [x / d, y / d]
   }
   const leaves = () => Array.from({ length: n('spin') && n('spin') + 1 }, (_, i, a = turn * 2.6 + i * 6.283 / (n('spin') + 1)) => [me.x + Math.cos(a) * 74, me.y + Math.sin(a) * 74])
+  function hud(g) {
+    const c = g.raw
+    c.fillStyle = 'rgba(16,22,58,.72)'; c.fillRect(0, 0, W, 54); for (let i = 0; i < me.max; i++) { const q = 24 + i * 25; c.fillStyle = i < me.hearts ? '#ff4f6d' : 'rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(q, 36); c.bezierCurveTo(q - 18, 23, q - 9, 12, q, 20); c.bezierCurveTo(q + 9, 12, q + 18, 23, q, 36); c.fill() }
+    const left = Math.max(0, Math.ceil(LONG - time)); art.text(g, `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, W - 16, 36, 28, 'right'); art.text(g, `Level ${level}`, W - 110, 34, 20, 'right', '#ffe27a')
+    c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(0, 48, W, 7); c.fillStyle = '#ffe85a'; c.fillRect(0, 48, W * Math.min(1, xp / need), 7)
+    if (time < 5) { art.text(g, 'Drag anywhere to run', 300, 160, 32); art.text(g, 'Acorns throw themselves. Collect the sparks.', 300, 194, 22, 'center', '#ffe27a') }
+    if (stick) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 4; c.beginPath(); c.arc(stick.ox, stick.oy, 44, 0, 7); c.stroke(); const [a, b] = aim(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(stick.ox + a * 32, stick.oy + b * 32, 18, 0, 7); c.fill() }
+    if (choice) {
+      c.fillStyle = 'rgba(12,16,46,.82)'; c.fillRect(api.V.x0, api.V.y0, api.V.w, api.V.h); art.text(g, `Level ${level}! Choose one`, 300, 110, 38, 'center', '#ffe27a')
+      choice.forEach((q, i) => { const y = 150 + i * 132; g.fillStyle = '#33408a'; g.beginPath(); g.roundRect(60, y, 480, 116, 22); g.fill(); g.fillStyle = q.hex; g.beginPath(); g.arc(122, y + 58, 34, 0, 7); g.fill(); art.text(g, i + 1, 122, y + 70, 34); art.text(g, q.name, 176, y + 50, 30, 'left'); art.text(g, q.note, 176, y + 80, 20, 'left', '#c9d2f5'); for (let k = 0; k < MOST; k++) { c.fillStyle = k < n(q.id) ? q.hex : k === n(q.id) ? '#ffffff' : 'rgba(255,255,255,.18)'; c.beginPath(); c.arc(420 + k * 23, y + 26, 7, 0, 7); c.fill() } })
+    }
+  }
   return {
     step: 20,
-    state: () => ({ me, foes, sparks, choice, have, time, level, points, nuts }),
+    wide: true,
+    hud,
+    state: () => ({ leaves: leaves(), bolts, turn, SIZE, FOES, me, foes, sparks, choice, have, time, level, points, nuts }),
     at: () => P(me.x, me.y),
     start() { me = { x: SIZE / 2, y: SIZE / 2, face: 1, moving: false, safe: 1, hearts: rules().hearts, max: rules().hearts }; foes = []; nuts = []; sparks = []; bolts = []; have = {}; choice = null; xp = 0; level = 1; need = 4; time = 0; spawn = 0.4; bosses = 0; throwIn = 0.5; zapIn = 2; points = 0; held = new Set(); stick = null; turn = 0; picked = 0 },
     update(dt) {
@@ -100,7 +114,7 @@ export default function acornStorm(api) {
     draw(g) {
       const c = g.raw, x0 = camX(), y0 = camY()
       if (!ground) { ground = document.createElement('canvas'); ground.width = ground.height = 600; const q = ground.getContext('2d'); q.fillStyle = '#4a8f6a'; q.fillRect(0, 0, 600, 600); for (let i = 0; i < 110; i++) { const x = 30 + art.noise(i) * 540, y = 30 + art.noise(i + 300) * 540; q.fillStyle = i % 3 ? 'rgba(130,210,130,.22)' : ['#e8924a', '#d8604a', '#f0c050'][(i / 3 | 0) % 3]; q.beginPath(); if (i % 3) q.ellipse(x, y, 26, 11, 0, 0, 7); else q.ellipse(x, y, 7, 4, art.noise(i + 7) * 6, 0, 7); q.fill() } }
-      for (let y = -(y0 % 600); y < H; y += 600) for (let x = -(x0 % 600); x < W; x += 600) c.drawImage(ground, x, y, 601, 601)
+      for (let y = -(y0 % 600) - 600 * Math.ceil(-api.V.y0 / 600); y < api.V.y1; y += 600) for (let x = -(x0 % 600) - 600 * Math.ceil(-api.V.x0 / 600); x < api.V.x1; x += 600) c.drawImage(ground, x, y, 601, 601)
       c.save(); c.translate(-x0, -y0)
       c.strokeStyle = '#8a5a3a'; c.lineWidth = 16; c.strokeRect(4, 4, SIZE - 8, SIZE - 8)
       for (const s of sparks) { c.fillStyle = '#ffe85a'; c.strokeStyle = '#a8681a'; c.lineWidth = 2; c.beginPath(); c.moveTo(s.x, s.y - 8); c.lineTo(s.x + 6, s.y); c.lineTo(s.x, s.y + 8); c.lineTo(s.x - 6, s.y); c.closePath(); c.fill(); c.stroke() }
@@ -122,17 +136,9 @@ export default function acornStorm(api) {
         c.fillStyle = '#d8703a'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(4 + s * 9, -16); c.lineTo(4 + s * 8, -30); c.lineTo(4 + s, -21); c.fill() } g.fillStyle = '#d8703a'; g.beginPath(); g.arc(4, -13, 12, 0, 7); g.fill(); art.eyes(g, 7, -15, 4.5, 4.5, 1); c.fillStyle = '#4a2320'; c.beginPath(); c.arc(14, -10, 2.4, 0, 7); c.fill(); c.restore()
       }
       c.restore()
-      c.fillStyle = `rgba(20,20,70,${0.05 + time / LONG * 0.18})`; c.fillRect(0, 0, W, H)
+      c.fillStyle = `rgba(20,20,70,${0.05 + time / LONG * 0.18})`; c.fillRect(api.V.x0, api.V.y0, api.V.w, api.V.h)
       if (!api.calm) { c.strokeStyle = 'rgba(210,230,255,.28)'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 12 + time / 5; i++) { const y = art.mod(art.noise(i) * 700 + time * 620, 700) - 50, x = art.mod(art.noise(i + 80) * 700 - time * 150 - x0, 700) - 50; c.moveTo(x, y); c.lineTo(x - 5, y + 20) } c.stroke() }
-      c.fillStyle = 'rgba(16,22,58,.72)'; c.fillRect(0, 0, W, 54); for (let i = 0; i < me.max; i++) { const q = 24 + i * 25; c.fillStyle = i < me.hearts ? '#ff4f6d' : 'rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(q, 36); c.bezierCurveTo(q - 18, 23, q - 9, 12, q, 20); c.bezierCurveTo(q + 9, 12, q + 18, 23, q, 36); c.fill() }
-      const left = Math.max(0, Math.ceil(LONG - time)); art.text(g, `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, W - 16, 36, 28, 'right'); art.text(g, `Level ${level}`, W - 110, 34, 20, 'right', '#ffe27a')
-      c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(0, 48, W, 7); c.fillStyle = '#ffe85a'; c.fillRect(0, 48, W * Math.min(1, xp / need), 7)
-      if (time < 5) { art.text(g, 'Drag anywhere to run', 300, 160, 32); art.text(g, 'Acorns throw themselves. Collect the sparks.', 300, 194, 22, 'center', '#ffe27a') }
-      if (stick) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 4; c.beginPath(); c.arc(stick.ox, stick.oy, 44, 0, 7); c.stroke(); const [a, b] = aim(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(stick.ox + a * 32, stick.oy + b * 32, 18, 0, 7); c.fill() }
-      if (choice) {
-        c.fillStyle = 'rgba(12,16,46,.82)'; c.fillRect(0, 0, W, H); art.text(g, `Level ${level}! Choose one`, 300, 110, 38, 'center', '#ffe27a')
-        choice.forEach((q, i) => { const y = 150 + i * 132; g.fillStyle = '#33408a'; g.beginPath(); g.roundRect(60, y, 480, 116, 22); g.fill(); g.fillStyle = q.hex; g.beginPath(); g.arc(122, y + 58, 34, 0, 7); g.fill(); art.text(g, i + 1, 122, y + 70, 34); art.text(g, q.name, 176, y + 50, 30, 'left'); art.text(g, q.note, 176, y + 80, 20, 'left', '#c9d2f5'); for (let k = 0; k < MOST; k++) { c.fillStyle = k < n(q.id) ? q.hex : k === n(q.id) ? '#ffffff' : 'rgba(255,255,255,.18)'; c.beginPath(); c.arc(420 + k * 23, y + 26, 7, 0, 7); c.fill() } })
-      }
+      hud(g)
     },
     down(x, y) { if (choice) { const i = Math.floor((y - 150) / 132); if (x > 60 && x < 540 && i >= 0 && (y - 150) % 132 < 116) take(i); return } stick = { ox: x, oy: y, x, y } },
     move(x, y) { if (!stick) return; stick.x = x; stick.y = y; const d = Math.hypot(x - stick.ox, y - stick.oy); if (d > 60) { stick.ox = x - (x - stick.ox) / d * 60; stick.oy = y - (y - stick.oy) / d * 60 } },
