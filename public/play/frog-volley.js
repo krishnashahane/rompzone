@@ -13,7 +13,14 @@ export default function frogVolley({ art, fx, W, H, rnd, score, end, beep, say }
     return x
   }
 
+  function hud(g) {
+    art.text(g, wins[0], 42, 50, 42, 'center', '#ffd84a'); art.text(g, wins[1], W - 42, 50, 42, 'center', '#ff8a7a')
+    if (fresh) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(155, 14, 290, 46, 23); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 18px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', 300, 43); art.text(g, friend ? 'Yellow: A, D, W. Red: arrow keys.' : 'Drag to move, drag up high to jump', 300, 300, 22) } else art.text(g, wait > 0 ? note : touches === 3 ? 'Last touch!' : friend ? 'First to 5' : 'Up to 3 touches each', 300, 42, 22)
+  }
+
   return {
+    state: () => ({ frogs, ball, wait, FLOOR, NET, FR, BR }),
+    hud,
     at: () => [ball.x, ball.y],
     rawKeys: true,
     start() { wins = [0, 0]; held = new Set(); fresh = true; serve = 0; note = ''; set() },
@@ -93,8 +100,7 @@ export default function frogVolley({ art, fx, W, H, rnd, score, end, beep, say }
         g.restore()
       })
       c.save(); c.translate(ball.x, ball.y); c.rotate(ball.x / 38); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, 0, BR, 0, 7); g.fill(); for (const [k, hex] of [[0, '#ff5a6e'], [2.09, '#ffc23d'], [4.19, '#3fa8ff']]) { c.fillStyle = hex; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, BR - 1, k, k + 1.05); c.fill() } c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); c.restore(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(ball.x - 8, ball.y - 11, 8, 5, -0.6, 0, 7); c.fill()
-      art.text(g, wins[0], 42, 50, 42, 'center', '#ffd84a'); art.text(g, wins[1], W - 42, 50, 42, 'center', '#ff8a7a')
-      if (fresh) { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(155, 14, 290, 46, 23); g.fill(); g.textAlign = 'center'; g.fillStyle = '#3a2a6e'; g.font = '700 18px system-ui'; g.fillText(friend ? 'Two players (tap to change)' : 'Computer (tap to change)', 300, 43); art.text(g, friend ? 'Yellow: A, D, W. Red: arrow keys.' : 'Drag to move, drag up high to jump', 300, 300, 22) } else art.text(g, wait > 0 ? note : touches === 3 ? 'Last touch!' : friend ? 'First to 5' : 'Up to 3 touches each', 300, 42, 22)
+      hud(g)
     },
     down(x, y) { if (fresh && y < 64) return toggle(); if (!friend) { fresh = false; aim = [x, y] } },
     move(x, y) { if (aim) aim = [x, y] },
