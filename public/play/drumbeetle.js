@@ -16,7 +16,7 @@ export function makeBar(bar, random = Math.random) {
 }
 
 export default function drumbeetle(api) {
-  const { art, fx, W, score, end, beep, say } = api
+  const { V, art, fx, W, score, end, beep, say } = api
   const BX = 165, GY = 430, GAP = 150
   let beat, bpm, bars, events, hearts, points, combo, top, hop, glide, lock, played, note, noteTime, melody, hurt, exact, count
   const rules = () => SET[api.level]
@@ -37,6 +37,7 @@ export default function drumbeetle(api) {
   }
 
   return {
+    music: true, // this game plays its own tune
     state: () => ({ beat, events, bpm, hearts, combo, points, glide, near: rules().near }),
     start() { beat = -0.5; bpm = rules().bpm; bars = 1; events = []; hearts = rules().hearts; points = 0; combo = 0; top = 0; hop = 0; glide = null; lock = 0; played = 0; note = ''; noteTime = 0; melody = 2; hurt = 0; exact = 0; count = 0; while (bars < 4) events.push(...makeBar(bars++)) },
     update(dt) {
@@ -55,7 +56,7 @@ export default function drumbeetle(api) {
       if (look === 2) art.stars(g, 0, 50)
       art.ridge(g, art.mix(hill, d, 0.5), 330, 60, run * 0.12); art.ridge(g, hill, 385, 46, run * 0.3)
       for (let i = 0; i < 6; i++) { const x = art.mod(i * 130 - run * 0.55, 780) - 90; art.pine(g, x, 436, 1.5 + art.noise(i) * 0.7, art.mix(hill, '#1a5a4a', 0.35)) }
-      g.fillStyle = soil; g.fillRect(-20, GY + 26, 640, 200); c.fillStyle = art.mix(soil, '#ffffff', 0.35); c.fillRect(0, GY + 26, W, 7)
+      g.fillStyle = soil; g.fillRect(V.x0, GY + 26, V.w, V.y1 - GY - 26); c.fillStyle = art.mix(soil, '#ffffff', 0.35); c.fillRect(V.x0, GY + 26, V.w, 7)
       for (let i = 0; i < 12; i++) { const x = art.mod(i * 75 - run, 900) - 60; c.fillStyle = 'rgba(255,255,255,.09)'; c.beginPath(); c.ellipse(x, GY + 66 + art.noise(i) * 70, 18, 7, 0, 0, 7); c.fill() }
       const X = (at) => BX + (at - beat) * GAP
       for (const e of events) {
