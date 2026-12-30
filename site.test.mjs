@@ -291,3 +291,39 @@ test('every game has a cover and share pictures exist where pages point', () => 
     assert.ok(existsSync(new URL('dist' + image, import.meta.url)), image)
   }
 })
+
+test('daily quests are the same for one date, use three games and only ask for reachable scores', async () => {
+  const { questsFor } = await import('./dist/quests.js')
+  const { LIST } = await import('./dist/quest-list.js')
+  for (let i = 0; i < 730; i++) {
+    const date = new Date(Date.UTC(2027, 0, 1) + i * 864e5).toISOString().slice(0, 10), list = questsFor(date)
+    assert.deepEqual(list, questsFor(date))
+    assert.equal(new Set(list.map((q) => q.slug)).size, 3)
+    for (const q of list) assert.ok(q.goal >= 0 && Number.isInteger(q.goal) && q.goal <= LIST.find(([s]) => s === q.slug)[2] && !q.text.includes('undefined'))
+  }
+})
+
+test('quests count once, ignore easier settings for scores, and three light one lantern', async () => {
+  const box = new Map()
+  globalThis.localStorage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, String(v)), removeItem: (k) => box.delete(k) }
+  const q = await import('./dist/quests.js'), [a, b, c] = q.quests()
+  assert.equal(q.report(b.slug, b.goal, true), null); assert.equal(q.report(b.slug, b.goal - 1), null)
+  assert.equal(q.report(a.slug, 0, true).left, 2); assert.equal(q.report(a.slug, 5), null)
+  assert.equal(q.report(b.slug, b.goal).left, 1); assert.equal(q.lanterns(), 0)
+  assert.equal(q.report(c.slug, c.goal).left, 0); assert.equal(q.lanterns(), 1)
+  assert.ok(q.quests().every((x) => x.done))
+  box.set('rompzone:quests', '{broken'); assert.ok(q.quests().every((x) => !x.done))
+  delete globalThis.localStorage
+})
+
+test('every place on the island is a real game', async () => {
+  const { SPOTS } = await import('./public/spots.js')
+  for (const slug of Object.keys(SPOTS)) assert.ok(games.some((g) => g.slug === slug), slug)
+})
+
+test('every game has its own tune, always the same one', async () => {
+  const { compose } = await import('./public/play/tune.js')
+  const tunes = games.map((g) => JSON.stringify(compose(g.slug, 'bright')))
+  assert.equal(new Set(tunes).size, games.length)
+  assert.equal(JSON.stringify(compose(games[0].slug, 'bright')), tunes[0])
+})
