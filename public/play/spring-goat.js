@@ -15,6 +15,8 @@ export default function springGoat({ art, fx, W, H, score, end, beep }) {
   let goat, ledges, camera, mist, best, aim, keys, time
 
   return {
+    state: () => ({ goat, ledges, camera, mist, time }),
+    hud() {},
     start() {
       goat = { x: 300, y: 0, vy: -JUMP, face: 1 }
       ledges = [{ x: 300, base: 300, y: 0, w: 600, kind: 'rock', phase: 0 }]
