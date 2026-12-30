@@ -17,9 +17,13 @@ export default function hoopHarbour({ art, fx, W, H, rnd, score, end, beep, say 
     Object.assign(ball, { vx: -pull.x * 5, vy: -pull.y * 5, live: true })
     beep(300, 0.1)
   }
+  function hud(g) { art.hearts(g, 3 - misses); if (noteTime > 0) art.text(g, note, W / 2, 100, 40, 'center', '#ffe27a'); else if (!points && !ball.live) art.text(g, 'Pull back, then let go', W / 2, 580, 24) }
   function tell(text) { note = text; noteTime = 1.1; say(text) }
 
   return {
+    state: () => ({ ball, hoop, pull, time, noteTime, RIM, BALL, GRAVITY }),
+    hud,
+    wide: true,
     at: () => [hoop.x, hoop.y],
     start() { points = 0; misses = 0; streak = 0; time = 0; held = new Set(); note = ''; noteTime = 0; set(); move() },
     update(dt) {
@@ -86,8 +90,7 @@ export default function hoopHarbour({ art, fx, W, H, rnd, score, end, beep, say 
       const sway = noteTime > 0.7 ? Math.sin(time * 30) * 4 : 0
       c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 3; c.beginPath(); for (let i = -4; i <= 4; i++) { c.moveTo(hoop.x + i * 9, hoop.y + 6); c.lineTo(hoop.x + i * 5 + sway, hoop.y + 52) } for (const [y, w] of [[20, 30], [35, 25], [50, 21]]) { c.moveTo(hoop.x - w + sway * 0.6, hoop.y + y); c.lineTo(hoop.x + w + sway * 0.6, hoop.y + y) } c.stroke()
       c.strokeStyle = '#ff4b3e'; c.lineWidth = 9; c.beginPath(); c.ellipse(hoop.x, hoop.y, RIM, 9, 0, 0, Math.PI); c.stroke(); c.strokeStyle = '#ffb0a0'; c.lineWidth = 3; c.beginPath(); c.ellipse(hoop.x, hoop.y - 1, RIM, 9, 0, 0.3, 2.2); c.stroke()
-      art.hearts(g, 3 - misses)
-      if (noteTime > 0) art.text(g, note, W / 2, 100, 40, 'center', '#ffe27a'); else if (!points && !ball.live) art.text(g, 'Pull back, then let go', W / 2, 580, 24)
+      hud(g)
     },
     down(x, y) { if (!ball.live) from = [x, y] },
     move(x, y) { if (from && !ball.live) { pull = { x: x - from[0], y: Math.max(0, y - from[1]) }; limit() } },
