@@ -3,7 +3,9 @@ import { RINK } from '../puffin-pucks.js'
 export default function view(w, game) {
   const { T, scene } = w, { L, RT, T: TOP, B, GOAL } = RINK, K = 1 / 30, X = (x) => (x - 300) * K, Z = (y) => (y - 300) * K, wide = (RT - L) * K, deep = (B - TOP) * K
   const sea = w.water(110, 110, 40); sea.position.y = -1.5; sea.userData.high = 0.14
-  w.put(scene, w.gem(1, w.mat('#ffffff', 0.5, { flatShading: true })), 0, -2.6).scale.set(15, 2.2, 17)
+  // The floe: a wide shelf of snow with a wavy edge and a darker rim in the water, big enough for every fan.
+  const edge = (grow) => Array.from({ length: 44 }, (_, i) => { const a = i / 44 * 6.2832, r = 1 + Math.sin(a * 3 + 1) * 0.035 + Math.sin(a * 7) * 0.025, f = (v) => Math.sign(v) * Math.abs(v) ** 0.62; return [f(Math.cos(a)) * (13.2 + grow) * r, f(Math.sin(a)) * (12.6 + grow) * r] })
+  w.put(scene, w.flat(edge(0), 1.1, w.mat('#f2f8ff', 0.8)), 0, -1.12, 0, -Math.PI / 2); w.put(scene, w.flat(edge(0.7), 0.5, w.mat('#8fdcf4', 0.4)), 0, -1.55, 0, -Math.PI / 2)
   const paint = document.createElement('canvas'); paint.width = 512; paint.height = 634
   const c = paint.getContext('2d'), q = c.createLinearGradient(0, 0, 512, 634); q.addColorStop(0, '#eefaff'); q.addColorStop(0.5, '#c4e8fc'); q.addColorStop(1, '#eefaff'); c.fillStyle = q; c.fillRect(0, 0, 512, 634)
   c.strokeStyle = '#ff5a7a'; c.lineWidth = 9; c.beginPath(); c.moveTo(0, 317); c.lineTo(512, 317); c.stroke(); c.beginPath(); c.arc(256, 317, 74, 0, 7); c.stroke(); c.strokeStyle = '#3f8ff0'; c.lineWidth = 7; for (const y of [0, 634]) { c.beginPath(); c.arc(256, y, 118, 0, 7); c.stroke() }
