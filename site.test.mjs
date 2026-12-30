@@ -178,7 +178,9 @@ test('every 3D game has a 3D view and a flat version to fall back on', () => {
   const views = readdirSync('public/play/3d').map((f) => f.slice(0, -3)).sort()
   assert.deepEqual(views, games.filter((g) => g.deep).map((g) => g.slug).sort())
   for (const s of views) {
-    const rules = readFileSync(`public/play/${s}.js`, 'utf8')
+    // Daily Paths is Frost Paths with other boards, so its rules are in that file.
+    let rules = readFileSync(`public/play/${s}.js`, 'utf8')
+    if (s === 'daily-paths') { assert.match(rules, /\.\.\.game|frostPaths\(/); rules = readFileSync('public/play/frost-paths.js', 'utf8') }
     for (const part of ['state:', 'hud', 'draw(g)']) assert.ok(rules.includes(part), `${s} has no ${part}`)
   }
   assert.ok(existsSync('dist/play/three-LICENSE.txt'))
