@@ -29,6 +29,8 @@ let audio = null
 const sent = new URLSearchParams(location.search).get('beat')
 const dare = /^\d{1,7}$/.test(sent ?? '') ? Number(sent) : 0
 let beaten = false
+let goals = null // today's quests
+import('../quests.js').then((m) => { goals = m }).catch(() => { /* games work without quests */ })
 let hiss = null
 let last = 0
 let game
@@ -99,7 +101,7 @@ const api = {
     state = 'over'
     $('hint').hidden = true
     const record = keepBest()
-    const first = markDay()
+    const first = markDay(), quest = goals?.report(slug, score, !pace3)
     document.dispatchEvent(new Event('rompzone:day'))
     tune?.stop(); finale(record)
     fx.shake(16)
@@ -109,6 +111,7 @@ const api = {
     if (view) paintSkins()
     towards(won, record)
     show(record ? 'New best' : 'Score', message + (won ? ` You earned ${MEDAL[won - 1]}!` : '') + next + (first && streak().run > 1 ? ` ${streak().run} days in a row!` : ''), 'Play again')
+    if (quest) { $('dare').hidden = false; $('dare').textContent = quest.left ? `Quest done. ${quest.left} left today` : 'All quests done. A new lantern is on your island!'; fx.burst(300, 200, '#19d3c0', 30) }
     // A short pause stops a last-moment tap from restarting the game.
     $('play').disabled = true
     setTimeout(() => { $('play').disabled = false; $('play').focus({ preventScroll: true }) }, 350)
